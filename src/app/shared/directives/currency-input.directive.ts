@@ -16,26 +16,24 @@ import { CurrencyFormatter } from '../utils/currency-formatter';
 
 export class CurrencyInputDirective implements ControlValueAccessor {
 
-  private value = 0;
-
-  private onChange: (value: number) => void = () => {};
+  private value: number | null = null;
+  private onChange: (value: number | null) => void = () => {};
   private onTouched: () => void = () => {};
 
   constructor(
     private element: ElementRef<HTMLInputElement>
   ) {}
 
-  writeValue(value: number): void {
-    this.value = value ?? 0;
-    this.element.nativeElement.value =
-      this.value ? CurrencyFormatter.format(this.value) : '';
+  writeValue(value: number | null): void {
+    this.value = value ?? null;
+    this.formatValue();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: number | null) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
@@ -45,30 +43,48 @@ export class CurrencyInputDirective implements ControlValueAccessor {
 
   @HostListener('focus')
   onFocus(): void {
-    if (this.value > 0) {
+    if (this.value !== null && Number.isSafeInteger(this.value)) {
       this.element.nativeElement.value = this.value.toString();
     }
   }
 
   @HostListener('input')
   onInput(): void {
-    const input = this.element.nativeElement;
-    // Solo números
-    const limpio = input.value.replace(/\D/g, '');
-    input.value = limpio;
-    this.value = limpio ? Number(limpio) : 0;
+    this.value = this.parseValue(this.element.nativeElement.value);
     this.onChange(this.value);
   }
 
   @HostListener('blur')
   onBlur(): void {
     this.onTouched();
-    this.element.nativeElement.value =
-      this.value ? CurrencyFormatter.format(this.value) : '';
+    this.formatValue();
   }
 
   @HostListener('keydown.enter')
   onEnter(): void {
     this.element.nativeElement.blur();
+  }
+
+  private parseValue(rawValue: string): number | null {
+    const text = rawValue.trim();
+    if (text === '') {
+      return null;
+    }
+
+    const amount = text.replace(/^\$\s*/, '');
+    if (!/^(?:\d+|[1-9]\d{0,2}(?:\.\d{3})+)$/.test(amount)) {
+      return NaN;
+    }
+
+    const value = CurrencyFormatter.parse(amount);
+    return Number.isSafeInteger(value) ? value : NaN;
+  }
+
+  private formatValue(): void {
+    if (this.value === null) {
+      this.element.nativeElement.value = '';
+    } else if (Number.isSafeInteger(this.value)) {
+      this.element.nativeElement.value = CurrencyFormatter.format(this.value);
+    }
   }
 }

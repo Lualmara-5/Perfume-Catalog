@@ -87,19 +87,26 @@
     margin-bottom: 2rem;
 }
 
-.collection-content button{
+.collection-link{
+    display: inline-block;
     padding: 1rem 2rem;
     border-radius: 10px;
     border: 1px solid rgba(255,255,255,.5);
     background: transparent;
     color: white;
-    cursor: pointer;
+    text-align: center;
     transition: 0.3s;
 }
 
-.collection-content button:hover{
+.collection-link:hover,
+.collection-link:focus-visible{
     background: white;
     color: #111;
+}
+
+.collection-link:focus-visible{
+    outline: 2px solid white;
+    outline-offset: 3px;
 }
 
 @media (max-width:992px){
@@ -139,7 +146,7 @@
         font-size: 1rem;
     }
 
-    .collection-content button{
+    .collection-link{
         width: 100%;
     }
 }

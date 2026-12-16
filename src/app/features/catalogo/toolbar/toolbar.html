@@ -1,10 +1,19 @@
 <div class="toolbar">
-  <span class="results"> Mostrando <strong>1-12</strong> de <strong>48</strong> productos </span>
+  <span class="results" aria-live="polite" aria-atomic="true">
+    @if (total > 0) {
+      Mostrando <strong>{{ inicio }}-{{ fin }}</strong> de <strong>{{ total }}</strong>
+      {{ total === 1 ? 'producto' : 'productos' }}
+    } @else {
+      <strong>0</strong> productos
+    }
+  </span>
 
-  <button class="sort-button">
-    <span>Ordenar por:</span>
-    <span class="selected-sort">Más Vendidos</span>
-
-    <i class="ri-arrow-down-s-line"></i>
-  </button>
+  <div class="sort-control">
+    <label for="orden-catalogo">Ordenar por</label>
+    <select id="orden-catalogo" #selectorOrden (change)="seleccionarOrden(selectorOrden.value)">
+      @for (opcion of opcionesOrden; track opcion.valor) {
+        <option [value]="opcion.valor" [selected]="orden === opcion.valor">{{ opcion.texto }}</option>
+      }
+    </select>
+  </div>
 </div>

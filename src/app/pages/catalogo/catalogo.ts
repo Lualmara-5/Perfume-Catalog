@@ -1,4 +1,7 @@
-import { Component } from '@angular/core';
+import { afterNextRender, Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 
 import { Banner } from '../../features/catalogo/banner/banner';
 import { Filters } from '../../features/catalogo/filters/filters';
@@ -6,6 +9,11 @@ import { Toolbar } from '../../features/catalogo/toolbar/toolbar';
 import { ProductList } from '../../features/catalogo/product-list/product-list';
 
 import { Filtros } from '../../models/filtros.interface';
+import { OrdenCatalogo } from '../../models/orden-catalogo.type';
+import { Producto } from '../../models/producto.interface';
+import { ProductoService } from '../../services/producto.service';
+
+type FiltrosCatalogo = Omit<Filtros, 'precio'> & { precio?: Filtros['precio'] };
 
 @Component({
   selector: 'app-catalogo',
@@ -15,7 +23,148 @@ import { Filtros } from '../../models/filtros.interface';
   styleUrl: './catalogo.css',
 })
 export class Catalogo {
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly tamanoPagina = 12;
+  private readonly productos = inject(ProductoService).getProductos();
+  private paginaActual = 1;
+  private categoriaColeccion: string | null = null;
 
-  filtros: Filtros | null = null;
-  
+  orden: OrdenCatalogo = 'mas-vendidos';
+  filtrosActivos: FiltrosCatalogo | null = null;
+  private productosFiltrados = this.ordenarProductos(this.productos);
+  productosPagina = this.productosFiltrados.slice(0, this.tamanoPagina);
+
+  constructor() {
+    this.ruta.queryParamMap
+      .pipe(
+        map(parametros => {
+          const categoria = parametros.get('categoria');
+          return categoria === 'Hombre' || categoria === 'Mujer' ? categoria : null;
+        }),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe(categoria => this.cambiarColeccion(categoria));
+
+    if (this.categoriaColeccion !== null) {
+      afterNextRender({
+        write: () => window.scrollTo({ top: 0, behavior: 'instant' }),
+      });
+    }
+  }
+
+  get pagina(): number {
+    return this.paginaActual;
+  }
+
+  get total(): number {
+    return this.productosFiltrados.length;
+  }
+
+  get totalPaginas(): number {
+    return Math.ceil(this.total / this.tamanoPagina);
+  }
+
+  get inicio(): number {
+    return this.total === 0 ? 0 : this.indiceInicio + 1;
+  }
+
+  get fin(): number {
+    return Math.min(this.indiceInicio + this.tamanoPagina, this.total);
+  }
+
+  aplicarFiltros(filtros: FiltrosCatalogo | null): void {
+    this.filtrosActivos = filtros;
+    const coincidencias = filtros ? this.filtrarProductos(filtros) : this.productos;
+    this.productosFiltrados = this.ordenarProductos(coincidencias);
+    this.paginaActual = 1;
+    this.actualizarProductosPagina();
+  }
+
+  cambiarOrden(orden: OrdenCatalogo): void {
+    if (orden === this.orden) {
+      return;
+    }
+
+    this.orden = orden;
+    this.aplicarFiltros(this.filtrosActivos);
+  }
+
+  cambiarFiltros(filtros: Filtros | null): void {
+    this.aplicarFiltros(filtros);
+
+    if (filtros === null && this.ruta.snapshot.queryParamMap.has('categoria')) {
+      this.categoriaColeccion = null;
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { categoria: null },
+        queryParamsHandling: 'merge',
+        preserveFragment: true,
+        replaceUrl: true,
+      });
+    }
+  }
+
+  irAPagina(pagina: number): void {
+    if (!Number.isInteger(pagina) || pagina < 1 || pagina > this.totalPaginas) {
+      return;
+    }
+
+    this.paginaActual = pagina;
+    this.actualizarProductosPagina();
+  }
+
+  private get indiceInicio(): number {
+    return (this.paginaActual - 1) * this.tamanoPagina;
+  }
+
+  private actualizarProductosPagina(): void {
+    this.productosPagina = this.productosFiltrados.slice(
+      this.indiceInicio,
+      this.indiceInicio + this.tamanoPagina
+    );
+  }
+
+  private cambiarColeccion(categoria: string | null): void {
+    const categoriaAnterior = this.categoriaColeccion;
+    const filtros = this.filtrosActivos;
+    this.categoriaColeccion = categoria;
+
+    if (categoria !== null) {
+      this.aplicarFiltros({ marcas: [], ...filtros, categorias: [categoria] });
+    } else if (categoriaAnterior !== null && filtros?.categorias.includes(categoriaAnterior)) {
+      const categorias = filtros.categorias.filter(seleccion => seleccion !== categoriaAnterior);
+      const quedanFiltros = categorias.length > 0 || filtros.marcas.length > 0 || !!filtros.precio;
+      this.aplicarFiltros(quedanFiltros ? { ...filtros, categorias } : null);
+    }
+  }
+
+  private filtrarProductos(filtros: FiltrosCatalogo): Producto[] {
+    return this.productos.filter(producto => {
+      const coincideCategoria =
+        filtros.categorias.length === 0 ||
+        producto.categorias.some(categoria => filtros.categorias.includes(categoria));
+      const coincideMarca =
+        filtros.marcas.length === 0 || producto.marcas.some(marca => filtros.marcas.includes(marca));
+      const coincidePrecio =
+        !filtros.precio ||
+        (producto.precio >= filtros.precio.minimo && producto.precio <= filtros.precio.maximo);
+
+      return coincideCategoria && coincideMarca && coincidePrecio;
+    });
+  }
+
+  private ordenarProductos(productos: readonly Producto[]): Producto[] {
+    const ordenados = [...productos];
+
+    switch (this.orden) {
+      case 'mas-vendidos':
+        return ordenados.sort((primero, segundo) => segundo.ventas - primero.ventas);
+      case 'precio-asc':
+        return ordenados.sort((primero, segundo) => primero.precio - segundo.precio);
+      case 'precio-desc':
+        return ordenados.sort((primero, segundo) => segundo.precio - primero.precio);
+    }
+  }
 }

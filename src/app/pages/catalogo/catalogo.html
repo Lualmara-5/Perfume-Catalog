@@ -1,11 +1,43 @@
 <app-banner></app-banner>
 
 <div class="catalog-layout">
-  <app-filters (filtrosChange)="filtros = $event"> </app-filters>
+  <app-filters
+    [categoriasSeleccionadas]="filtrosActivos?.categorias ?? null"
+    (filtrosChange)="cambiarFiltros($event)"
+  ></app-filters>
 
   <main class="catalog-content">
-    <app-toolbar></app-toolbar>
+    <section #resultados class="catalog-results" tabindex="-1" aria-label="Resultados del catálogo">
+      <app-toolbar
+        [inicio]="inicio"
+        [fin]="fin"
+        [total]="total"
+        [orden]="orden"
+        (ordenChange)="cambiarOrden($event)"
+      ></app-toolbar>
+      <app-product-list [productos]="productosPagina"></app-product-list>
+    </section>
 
-    <app-product-list [filtros]="filtros"> </app-product-list>
+    @if (totalPaginas > 1) {
+      <nav class="catalog-pagination" aria-label="Paginación del catálogo">
+        <button
+          type="button"
+          class="pagination-prev"
+          [disabled]="pagina <= 1"
+          (click)="irAPagina(pagina - 1); resultados.focus()"
+        >
+          Anterior
+        </button>
+        <span class="pagination-status">Página {{ pagina }} de {{ totalPaginas }}</span>
+        <button
+          type="button"
+          class="pagination-next"
+          [disabled]="pagina >= totalPaginas"
+          (click)="irAPagina(pagina + 1); resultados.focus()"
+        >
+          Siguiente
+        </button>
+      </nav>
+    }
   </main>
 </div>

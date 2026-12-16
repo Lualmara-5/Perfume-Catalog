@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { whatsappUrl } from '../../../shared/utils/whatsapp';
 
 @Component({
   selector: 'app-doubts',
@@ -8,5 +9,7 @@ import { Component } from '@angular/core';
   styleUrl: './doubts.css',
 })
 export class Doubts {
-
+  readonly whatsappContactUrl = whatsappUrl(
+    'Hola, tengo una duda sobre cómo comprar una fragancia.',
+  );
 }

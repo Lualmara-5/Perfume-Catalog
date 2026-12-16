@@ -116,35 +116,60 @@
 
       <div class="price-range">
         <input
+          id="precio-minimo"
           type="text"
+          inputmode="numeric"
+          aria-label="Precio mínimo"
           currencyInput
-          [(ngModel)]="filtros.precio.minimo"
-          (blur)="validarPrecio('minimo')"
-          (keydown.enter)="quitarFoco($event)"
-          [class.error]="precioMinError"
+          [(ngModel)]="precioBorrador.minimo"
+          (blur)="validarPrecio()"
+          [attr.aria-invalid]="erroresPrecio.minimo || erroresPrecio.rango ? 'true' : null"
+          [attr.aria-describedby]="
+            'precio-minimo-ayuda' +
+            (erroresPrecio.minimo ? ' precio-minimo-error' : '') +
+            (erroresPrecio.rango ? ' precio-rango-error' : '') +
+            (erroresPrecio.minimo || erroresPrecio.rango ? ' precio-rango-vigente' : '')
+          "
         />
 
         <input
+          id="precio-maximo"
           type="text"
+          inputmode="numeric"
+          aria-label="Precio máximo"
           currencyInput
-          [(ngModel)]="filtros.precio.maximo"
-          (blur)="validarPrecio('maximo')"
-          (keydown.enter)="quitarFoco($event)"
-          [class.error]="precioMaxError"
+          [(ngModel)]="precioBorrador.maximo"
+          (blur)="validarPrecio()"
+          [attr.aria-invalid]="erroresPrecio.maximo || erroresPrecio.rango ? 'true' : null"
+          [attr.aria-describedby]="
+            'precio-maximo-ayuda' +
+            (erroresPrecio.maximo ? ' precio-maximo-error' : '') +
+            (erroresPrecio.rango ? ' precio-rango-error' : '') +
+            (erroresPrecio.maximo || erroresPrecio.rango ? ' precio-rango-vigente' : '')
+          "
         />
       </div>
 
-      <small class="mensaje-error" *ngIf="precioMinError"> El mínimo permitido es $75.000 </small>
-
-      <small class="mensaje-error" *ngIf="precioMaxError"> El máximo permitido es $500.000 </small>
-
-      <small class="mensaje-error" *ngIf="precioRangoError">
-        El precio mínimo no puede ser mayor al máximo.
-      </small>
+      <div aria-live="polite" aria-atomic="true">
+        @if (erroresPrecio.minimo) {
+          <small id="precio-minimo-error" class="mensaje-error">{{ erroresPrecio.minimo }}</small>
+        }
+        @if (erroresPrecio.maximo) {
+          <small id="precio-maximo-error" class="mensaje-error">{{ erroresPrecio.maximo }}</small>
+        }
+        @if (erroresPrecio.rango) {
+          <small id="precio-rango-error" class="mensaje-error">{{ erroresPrecio.rango }}</small>
+        }
+        @if (erroresPrecio.minimo || erroresPrecio.maximo || erroresPrecio.rango) {
+          <small id="precio-rango-vigente" class="mensaje-rango">
+            Se sigue usando el último rango válido.
+          </small>
+        }
+      </div>
 
       <div class="price-info">
-        <p>Min. $75.000</p>
-        <p class="max">Max. $500.000</p>
+        <p id="precio-minimo-ayuda">Mín. {{ PRECIO_MIN | currencyCop }}</p>
+        <p id="precio-maximo-ayuda" class="max">Máx. {{ PRECIO_MAX | currencyCop }}</p>
       </div>
     </div>
 

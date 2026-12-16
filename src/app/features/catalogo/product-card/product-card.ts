@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { Producto } from '../../../models/producto.interface';
 import { CurrencyCopPipe } from '../../../shared/pipes/currency-cop.pipe';
+import { CurrencyFormatter } from '../../../shared/utils/currency-formatter';
+import { whatsappUrl } from '../../../shared/utils/whatsapp';
 
 @Component({
   selector: 'app-product-card',
@@ -27,5 +29,15 @@ export class ProductCard {
     }
 
     return `${nombres.slice(0, 2).join(' • ')} +${nombres.length - 2}`;
+  }
+
+  pedidoWhatsAppUrl(): string {
+    const { nombre, marcas, precio, codigo } = this.producto();
+    const producto = marcas.length ? `${nombre} de ${marcas.join(', ')}` : nombre;
+    const precioCop = CurrencyFormatter.format(precio);
+
+    return whatsappUrl(
+      `Hola, me gustaría pedir ${producto} por ${precioCop} COP (código ${codigo}). ¿Está disponible?`
+    );
   }
 }

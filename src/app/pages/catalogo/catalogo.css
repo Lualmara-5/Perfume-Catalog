@@ -10,17 +10,49 @@ app-filters,
   margin-top: 10px;
 }
 
-.catalog-content {
+.catalog-content,
+.catalog-results {
   display: flex;
   flex-direction: column;
-  gap: 0px;
 }
 
-@media (max-width: 992px){
+.catalog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 14px;
+  font-size: 14px;
+}
 
+.catalog-pagination button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.catalog-pagination button:not(:disabled):hover {
+  border-color: var(--color-primary-hover);
+}
+
+.catalog-pagination button:disabled {
+  background: var(--color-background-secondary);
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+.catalog-pagination button:focus-visible,
+.catalog-results:focus-visible {
+  outline: 2px solid var(--color-primary-hover);
+  outline-offset: -2px;
+}
+
+@media (max-width: 992px) {
   .catalog-layout {
     grid-template-columns: 1fr;
   }
-  
-  
 }

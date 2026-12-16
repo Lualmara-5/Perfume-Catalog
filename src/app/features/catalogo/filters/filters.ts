@@ -1,13 +1,15 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrencyInputDirective } from '../../../shared/directives/currency-input.directive';
+import { CurrencyCopPipe } from '../../../shared/pipes/currency-cop.pipe';
+import { CurrencyFormatter } from '../../../shared/utils/currency-formatter';
 import { Filtros } from '../../../models/filtros.interface';
 
 @Component({
   selector: 'app-filters',
   standalone: true,
-  imports: [CommonModule, FormsModule, CurrencyInputDirective],
+  imports: [CommonModule, FormsModule, CurrencyInputDirective, CurrencyCopPipe],
   templateUrl: './filters.html',
   styleUrl: './filters.css',
 })
@@ -16,15 +18,26 @@ export class Filters {
   readonly PRECIO_MIN = 75000;
   readonly PRECIO_MAX = 500000;
 
-  precioMinError = false;
-  precioMaxError = false;
-  precioRangoError = false;
+  precioBorrador: { minimo: number | null; maximo: number | null } = {
+    minimo: this.PRECIO_MIN,
+    maximo: this.PRECIO_MAX,
+  };
+  erroresPrecio: { minimo: string | null; maximo: string | null; rango: string | null } = {
+    minimo: null,
+    maximo: null,
+    rango: null,
+  };
 
   mostrarFiltros = false;
 
-  @Output() filtrosChange = new EventEmitter<Filtros>();
+  @Output() filtrosChange = new EventEmitter<Filtros | null>();
 
   filtros: Filtros = this.crearFiltrosIniciales();
+
+  @Input()
+  set categoriasSeleccionadas(categorias: string[] | null) {
+    this.filtros = { ...this.filtros, categorias: categorias ?? [] };
+  }
 
   private crearFiltrosIniciales(): Filtros {
     return {
@@ -81,84 +94,48 @@ export class Filters {
     return window.innerWidth <= 768;
   }
 
-  quitarFoco(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    input.blur();
+  validarPrecio(): void {
+    const { minimo, maximo } = this.precioBorrador;
+    const errorMinimo = this.errorDePrecio(minimo);
+    const errorMaximo = this.errorDePrecio(maximo);
+    this.erroresPrecio = { minimo: errorMinimo, maximo: errorMaximo, rango: null };
+
+    if (minimo === null || maximo === null || errorMinimo || errorMaximo) {
+      return;
+    }
+
+    if (maximo < minimo) {
+      this.erroresPrecio.rango = 'El precio máximo debe ser mayor o igual al mínimo.';
+      return;
+    }
+
+    if (minimo === this.filtros.precio.minimo && maximo === this.filtros.precio.maximo) {
+      return;
+    }
+
+    this.filtros = { ...this.filtros, precio: { minimo, maximo } };
+    this.emitirFiltros();
   }
 
-  validarPrecio(tipo: 'minimo' | 'maximo'): void {
-
-    if (tipo === 'minimo') {
-
-      // Menor al mínimo permitido
-      if (this.filtros.precio.minimo < this.PRECIO_MIN) {
-
-        this.precioMinError = true;
-        this.filtros.precio.minimo = this.PRECIO_MIN;
-
-        setTimeout(() => {
-          this.precioMinError = false;
-        }, 2000);
-      }
-
-      // El mínimo es mayor que el máximo
-      else if (this.filtros.precio.minimo > this.filtros.precio.maximo) {
-
-        this.precioRangoError = true;
-
-        setTimeout(() => {
-          this.precioRangoError = false;
-        }, 2000);
-
-        return;
-      }
+  private errorDePrecio(valor: number | null): string | null {
+    if (valor === null) {
+      return 'Ingresa un precio.';
     }
-
-    if (tipo === 'maximo') {
-
-      // Mayor al máximo permitido
-      if (this.filtros.precio.maximo > this.PRECIO_MAX) {
-
-        this.precioMaxError = true;
-        this.filtros.precio.maximo = this.PRECIO_MAX;
-
-        setTimeout(() => {
-          this.precioMaxError = false;
-        }, 2000);
-      }
-
-      // El máximo es menor que el mínimo
-      else if (this.filtros.precio.maximo < this.filtros.precio.minimo) {
-
-        this.precioRangoError = true;
-
-        setTimeout(() => {
-          this.precioRangoError = false;
-        }, 2000);
-
-        return;
-      }
+    if (!Number.isSafeInteger(valor)) {
+      return 'Ingresa un precio entero válido.';
     }
-
-    // Crear nuevas referencias para detectar el cambio
-    this.filtros = {
-      ...this.filtros,
-      precio: {
-        ...this.filtros.precio
-      }
-    };
-
-    this.emitirFiltros();
+    if (valor < this.PRECIO_MIN || valor > this.PRECIO_MAX) {
+      const minimo = CurrencyFormatter.format(this.PRECIO_MIN);
+      const maximo = CurrencyFormatter.format(this.PRECIO_MAX);
+      return `El precio debe estar entre ${minimo} y ${maximo}.`;
+    }
+    return null;
   }
 
   limpiarFiltros(): void {
-
-    this.precioMinError = false;
-    this.precioMaxError = false;
-    this.precioRangoError = false;
-
     this.filtros = this.crearFiltrosIniciales();
-
-    this.emitirFiltros();
+    this.precioBorrador = { ...this.filtros.precio };
+    this.erroresPrecio = { minimo: null, maximo: null, rango: null };
+    this.filtrosChange.emit(null);
   }
 }

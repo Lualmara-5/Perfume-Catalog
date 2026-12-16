@@ -3,7 +3,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 28px 28px 14px 28px;
+  gap: 12px;
+  padding: 28px 28px 14px;
 }
 
 .results {
@@ -16,67 +17,47 @@
   font-weight: 600;
 }
 
-.sort-button {
+.sort-control {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
+  gap: 8px;
+  max-width: 100%;
   font-size: 14px;
   color: #6b7280;
-  cursor: pointer;
+}
 
+.sort-control select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: #111827;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
   transition: border-color .2s ease;
 }
 
-.sort-button:hover {
+.sort-control select:hover {
   border-color: #c7c7c7;
 }
 
-.sort-button strong {
-  color: #111827;
-  font-weight: 600;
-}
-
-.sort-button i {
-  font-size: 20px;
-  color: #6b7280;
-  line-height: 1;
-}
-
-.selected-sort {
-  font-weight: 600;
-  color: #111827;
+.sort-control select:focus-visible {
+  outline: 2px solid var(--color-primary-hover);
+  outline-offset: 2px;
 }
 
 @media (max-width: 768px) {
   .toolbar {
-    gap: 12px;
+    flex-wrap: wrap;
     padding: 14px;
   }
 
   .results {
+    flex: 1 1 auto;
     font-size: 14px;
-    flex: 1;
-  }
-
-  .sort-button {
-    padding: 8px 12px;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .sort-button > span:first-child {
-    display: none;
-  }
-
-  .selected-sort {
-    font-size: 14px;
-  }
-
-  .sort-button i {
-    font-size: 18px;
   }
 }

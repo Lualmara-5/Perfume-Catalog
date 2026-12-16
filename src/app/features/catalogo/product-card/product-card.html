@@ -23,7 +23,13 @@
 
   <!-- Acciones -->
   <div class="card-actions">
-    <a class="btn btn-whatsapp">
+    <a
+      class="btn btn-whatsapp"
+      [href]="pedidoWhatsAppUrl()"
+      [attr.aria-label]="'Pedir por WhatsApp el producto ' + producto().nombre"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       <i class="ri-whatsapp-line"></i>
 
       <span class="whatsapp-desktop">Pedir por WhatsApp</span>

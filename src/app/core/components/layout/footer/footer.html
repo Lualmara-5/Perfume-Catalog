@@ -52,8 +52,13 @@
           <i class="ri-tiktok-line"></i>
         </a>
 
-        <a>
-          <i class="ri-whatsapp-line"></i>
+        <a
+          [href]="whatsappContactUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Contáctanos por WhatsApp"
+        >
+          <i class="ri-whatsapp-line" aria-hidden="true"></i>
         </a>
       </div>
 
@@ -61,9 +66,15 @@
 
       <ul class="contact-list">
         <li>
-          <i class="ri-whatsapp-line"></i>
-
-          +57 300 123 4567
+          <i class="ri-whatsapp-line" aria-hidden="true"></i>
+          <a
+            [href]="whatsappContactUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="'WhatsApp: ' + whatsappPhoneLabel"
+          >
+            {{ whatsappPhoneLabel }}
+          </a>
         </li>
 
         <li>

@@ -131,9 +131,12 @@ hr{
     box-shadow:0 0 0 3px rgba(207,160,74,.18);
 }
 
-.error{
-    border:2px solid #d32f2f !important;
-    box-shadow:0 0 6px rgba(211,47,47,.25);
+.price-range input[aria-invalid="true"]{
+    border-color:#d32f2f;
+}
+
+.price-range input[aria-invalid="true"]:focus{
+    box-shadow:0 0 0 3px rgba(211,47,47,.18);
 }
 
 /* Chrome */
@@ -151,12 +154,20 @@ hr{
     -moz-appearance:textfield;
 }
 
-.mensaje-error{
+.mensaje-error,
+.mensaje-rango{
     display:block;
     margin-top:6px;
-    color:#d32f2f;
     font-size:12px;
+}
+
+.mensaje-error{
+    color:#d32f2f;
     font-weight:500;
+}
+
+.mensaje-rango{
+    color:var(--color-text-secondary);
 }
 
 .price-info{

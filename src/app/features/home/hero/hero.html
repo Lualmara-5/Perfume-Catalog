@@ -21,10 +21,15 @@
           <span>→</span>
         </button>
 
-        <button class="btn-secondary">
-          <i class="ri-whatsapp-line"></i>
+        <a
+          class="btn-secondary"
+          [href]="whatsappContactUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="ri-whatsapp-line" aria-hidden="true"></i>
           Escríbenos por WhatsApp
-        </button>
+        </a>
       </div>
     </div>
   </div>
