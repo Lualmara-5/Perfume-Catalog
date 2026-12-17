@@ -1,12 +1,46 @@
 <div class="toolbar">
-  <span class="results" aria-live="polite" aria-atomic="true">
-    @if (total > 0) {
-      Mostrando <strong>{{ inicio }}-{{ fin }}</strong> de <strong>{{ total }}</strong>
-      {{ total === 1 ? 'producto' : 'productos' }}
-    } @else {
-      <strong>0</strong> productos
+  <div class="catalog-search" role="search" aria-label="Catálogo">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input
+      #campoBusqueda
+      type="search"
+      aria-label="Buscar perfume o marca"
+      placeholder="Buscar perfume o marca"
+      autocomplete="off"
+      spellcheck="false"
+      [value]="busqueda"
+      (input)="busquedaChange.emit(campoBusqueda.value)"
+    />
+    @if (busqueda) {
+      <button type="button" aria-label="Borrar búsqueda" (click)="limpiarBusqueda(campoBusqueda)">
+        <i class="ri-close-line" aria-hidden="true"></i>
+      </button>
     }
+  </div>
+
+  <span class="results" aria-live="polite" aria-atomic="true">
+    <strong>{{ total }}</strong> {{ total === 1 ? 'Producto' : 'Productos' }}
   </span>
+
+  <button
+    class="filters-header"
+    type="button"
+    aria-controls="catalog-filter-options"
+    [attr.aria-label]="
+      cantidadFiltrosActivos
+        ? 'Filtros, ' + cantidadFiltrosActivos + (cantidadFiltrosActivos === 1 ? ' filtro activo' : ' filtros activos')
+        : null
+    "
+    [attr.aria-expanded]="filtrosAbiertos"
+    (click)="filtrosToggle.emit()"
+  >
+    <i class="ri-equalizer-line" aria-hidden="true"></i>
+    <span>Filtros</span>
+    @if (cantidadFiltrosActivos; as cantidad) {
+      <span class="filter-count" aria-hidden="true">{{ cantidad }}</span>
+    }
+    <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+  </button>
 
   <div class="sort-control">
     <label for="orden-catalogo">Ordenar por</label>

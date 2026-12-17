@@ -11,5 +11,6 @@ import { Producto } from '../../../models/producto.interface';
 })
 export class ProductList {
   @Input() productos: Producto[] = [];
+  @Input() mensajeVacio?: string;
   verDetalles = output<Producto>();
 }

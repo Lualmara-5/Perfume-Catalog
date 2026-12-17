@@ -2,14 +2,10 @@
     margin:20px 0;
     padding:0 20px 0 60px;
     background:#fff;
-    border-right:1px solid #bdb5b5;
     min-width: 0;
 }
 
-.filters-header{
-    display:flex;
-    justify-content:flex-start;
-    align-items:center;
+.filters-desktop-title{
     margin-bottom:20px;
 }
 
@@ -19,14 +15,6 @@
     gap:10px;
     font-size:22px;
     font-weight:600;
-}
-
-.filter-icon{
-    display:none;
-}
-
-.filters-header > i:last-child{
-    display:none;
 }
 
 .desktop-divider{
@@ -205,75 +193,4 @@ hr{
 .clear-btn:hover{
     background:#CFA04A;
     color:#fff;
-}
-
-@media (max-width:768px){
-
-    .filters{
-        width:100%;
-        min-width:unset;
-        margin:18px 0;
-        padding:0 14px;
-        background:transparent;
-        border:none;
-    }
-
-    .desktop-divider{
-        display:none;
-    }
-
-    .filters-header{
-        justify-content:space-between;
-        margin:0;
-        padding:14px 18px;
-        background:#fff;
-        border:1px solid #d9d9d9;
-        cursor:pointer;
-        transition:0.25s;
-    }
-
-    .filters-title{
-        font-size:18px;
-    }
-
-    .filter-icon{
-        display:block;
-        font-size:20px;
-    }
-
-    .filters-header > i:last-child{
-        display:block;
-        font-size:24px;
-        transition:0.3s;
-    }
-
-    .rotate{
-        transform:rotate(180deg);
-    }
-
-    .filters-content{
-        max-height:0;
-        overflow:hidden;
-        opacity:0;
-        padding:0 18px;
-        background:#fff;
-        border-left:1px solid #d9d9d9;
-        border-right:1px solid #d9d9d9;
-        border-bottom:1px solid #d9d9d9;
-        border-radius:0 0 10px 10px;
-        transition:
-            max-height 0.35s ease,
-            opacity 0.25s ease,
-            padding 0.25s ease;
-    }
-
-    .filters-content.open{
-        max-height:1200px;
-        padding:20px 18px;
-        opacity:1;
-    }
-
-    .filter-group.cat{
-        margin-top: 0px;
-    }
 }

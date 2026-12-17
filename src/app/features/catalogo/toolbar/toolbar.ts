@@ -9,11 +9,14 @@ import type { OrdenCatalogo } from '../../../models/orden-catalogo.type';
   styleUrl: './toolbar.css',
 })
 export class Toolbar {
-  @Input() inicio = 0;
-  @Input() fin = 0;
   @Input() total = 0;
   @Input() orden: OrdenCatalogo = 'mas-vendidos';
+  @Input() busqueda = '';
+  @Input() filtrosAbiertos = false;
+  @Input() cantidadFiltrosActivos = 0;
   @Output() ordenChange = new EventEmitter<OrdenCatalogo>();
+  @Output() busquedaChange = new EventEmitter<string>();
+  @Output() filtrosToggle = new EventEmitter<void>();
 
   readonly opcionesOrden: ReadonlyArray<{ valor: OrdenCatalogo; texto: string }> = [
     { valor: 'mas-vendidos', texto: 'Más vendidos' },
@@ -26,5 +29,10 @@ export class Toolbar {
     if (opcion) {
       this.ordenChange.emit(opcion.valor);
     }
+  }
+
+  limpiarBusqueda(campo: HTMLInputElement): void {
+    this.busquedaChange.emit('');
+    campo.focus();
   }
 }

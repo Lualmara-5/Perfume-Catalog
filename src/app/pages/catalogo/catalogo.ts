@@ -9,7 +9,7 @@ import { ProductDetails } from '../../features/catalogo/product-details/product-
 import { Toolbar } from '../../features/catalogo/toolbar/toolbar';
 import { ProductList } from '../../features/catalogo/product-list/product-list';
 
-import { Filtros } from '../../models/filtros.interface';
+import { Filtros, PRECIO_MAX_CATALOGO, PRECIO_MIN_CATALOGO } from '../../models/filtros.interface';
 import { OrdenCatalogo } from '../../models/orden-catalogo.type';
 import { Producto } from '../../models/producto.interface';
 import { ProductoService } from '../../services/producto.service';
@@ -26,12 +26,13 @@ type FiltrosCatalogo = Omit<Filtros, 'precio'> & { precio?: Filtros['precio'] };
 export class Catalogo {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly tamanoPagina = 12;
+  private readonly tamanoPagina = 8;
   private readonly productos = inject(ProductoService).getProductos();
   private paginaActual = 1;
   private categoriaColeccion: string | null = null;
 
   orden: OrdenCatalogo = 'mas-vendidos';
+  busqueda = '';
   filtrosActivos: FiltrosCatalogo | null = null;
   private productosFiltrados = this.ordenarProductos(this.productos);
   productosPagina = this.productosFiltrados.slice(0, this.tamanoPagina);
@@ -64,22 +65,56 @@ export class Catalogo {
     return this.productosFiltrados.length;
   }
 
+  get cantidadFiltrosActivos(): number {
+    if (!this.filtrosActivos) {
+      return 0;
+    }
+
+    const { categorias, marcas, precio } = this.filtrosActivos;
+    const rangoModificado =
+      precio && (precio.minimo !== PRECIO_MIN_CATALOGO || precio.maximo !== PRECIO_MAX_CATALOGO);
+    return categorias.length + marcas.length + (rangoModificado ? 1 : 0);
+  }
+
   get totalPaginas(): number {
     return Math.ceil(this.total / this.tamanoPagina);
   }
 
-  get inicio(): number {
-    return this.total === 0 ? 0 : this.indiceInicio + 1;
+  get mensajeSinProductos(): string | undefined {
+    const consulta = this.busqueda.trim();
+    return consulta
+      ? `No encontramos productos para “${consulta}”.`
+      : undefined;
   }
 
-  get fin(): number {
-    return Math.min(this.indiceInicio + this.tamanoPagina, this.total);
+  get opcionesPaginacion(): (number | 'salto-inicial' | 'salto-final')[] {
+    const total = this.totalPaginas;
+    if (total <= 5) {
+      return Array.from({ length: total }, (_, indice) => indice + 1);
+    }
+
+    const primeraIntermedia = Math.max(2, Math.min(this.pagina - 1, total - 3));
+    const ultimaIntermedia = primeraIntermedia + 2;
+    const opciones: (number | 'salto-inicial' | 'salto-final')[] = [1];
+    if (primeraIntermedia > 2) {
+      opciones.push('salto-inicial');
+    }
+    opciones.push(primeraIntermedia, primeraIntermedia + 1, ultimaIntermedia);
+    if (ultimaIntermedia < total - 1) {
+      opciones.push('salto-final');
+    }
+    opciones.push(total);
+    return opciones;
   }
 
   aplicarFiltros(filtros: FiltrosCatalogo | null): void {
     this.filtrosActivos = filtros;
     const coincidencias = filtros ? this.filtrarProductos(filtros) : this.productos;
-    this.productosFiltrados = this.ordenarProductos(coincidencias);
+    const palabras = this.normalizarBusqueda(this.busqueda).match(/\S+/g);
+    const resultados = palabras
+      ? coincidencias.filter((producto) => this.coincideBusqueda(producto, palabras))
+      : coincidencias;
+    this.productosFiltrados = this.ordenarProductos(resultados);
     this.paginaActual = 1;
     this.actualizarProductosPagina();
   }
@@ -90,6 +125,11 @@ export class Catalogo {
     }
 
     this.orden = orden;
+    this.aplicarFiltros(this.filtrosActivos);
+  }
+
+  cambiarBusqueda(busqueda: string): void {
+    this.busqueda = busqueda;
     this.aplicarFiltros(this.filtrosActivos);
   }
 
@@ -108,13 +148,15 @@ export class Catalogo {
     }
   }
 
-  irAPagina(pagina: number): void {
-    if (!Number.isInteger(pagina) || pagina < 1 || pagina > this.totalPaginas) {
+  irAPagina(pagina: number, resultados?: HTMLElement): void {
+    if (!Number.isInteger(pagina) || pagina < 1 || pagina > this.totalPaginas || pagina === this.pagina) {
       return;
     }
 
     this.paginaActual = pagina;
     this.actualizarProductosPagina();
+    resultados?.focus({ preventScroll: true });
+    resultados?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
   private get indiceInicio(): number {
@@ -155,6 +197,18 @@ export class Catalogo {
 
       return coincideCategoria && coincideMarca && coincidePrecio;
     });
+  }
+
+  private coincideBusqueda(producto: Producto, palabras: string[]): boolean {
+    const integrantes = producto.perfumes?.flatMap(({ nombre, marca }) => [nombre, marca]) ?? [];
+    const texto = this.normalizarBusqueda(
+      [producto.nombre, ...producto.marcas, ...integrantes].join(' '),
+    );
+    return palabras.every((palabra) => texto.includes(palabra));
+  }
+
+  private normalizarBusqueda(texto: string): string {
+    return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   }
 
   private ordenarProductos(productos: readonly Producto[]): Producto[] {

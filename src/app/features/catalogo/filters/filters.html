@@ -1,18 +1,10 @@
 <aside class="filters">
-  <div class="filters-header" [class.open]="mostrarFiltros" (click)="toggleFiltros()">
-    <div class="filters-title">
-      <i class="ri-equalizer-line filter-icon"></i>
-      <span>Filtros</span>
-    </div>
-
-    <i class="ri-arrow-down-s-line" [class.rotate]="mostrarFiltros"></i>
-  </div>
-
+  <h2 class="filters-title filters-desktop-title">Filtros</h2>
   <hr class="desktop-divider" />
 
-  <div class="filters-content" [class.open]="mostrarFiltros || !esMovil()">
+  <div id="catalog-filter-options" class="filters-content" [class.open]="mostrarFiltros">
     <!-- Categoría -->
-    <div class="filter-group cat">
+    <div class="filter-group filter-choices">
       <div class="filter-title">
         <span>Categoría</span>
       </div>
@@ -57,7 +49,7 @@
     <hr />
 
     <!-- Marcas -->
-    <div class="filter-group">
+    <div class="filter-group filter-choices">
       <div class="filter-title">
         <span>Marcas</span>
       </div>
@@ -173,6 +165,6 @@
       </div>
     </div>
 
-    <button class="clear-btn" (click)="limpiarFiltros()">Limpiar filtros</button>
+    <button class="clear-btn" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
   </div>
 </aside>

@@ -215,5 +215,29 @@ export const PRODUCTOS: Producto[] = [
     destacado: false,
     estado: 'activo',
     visible: true
+    },
+
+    {
+    id: 9,
+    slug: 'le-male-elixir',
+    codigo: 'P009',
+    nombre: 'Le Male Elixir',
+    categorias: ['Hombre'],
+    marcas: ['Jean Paul Gaultier'],
+    precio: 140000,
+    imagenes: [
+        'assets/images/catalogo/product-list/jean-paul-le-male-exlixir.webp'
+    ],
+    detalle: {
+        // Notas y ocasiones: https://www.jeanpaulgaultier.com/ww/es/p/linea-le-male/le-male-elixir-parfum-000000000065189084
+        perfilesOlfativos: ['Ambarado', 'Aromático', 'Amaderado'],
+        descripcion: 'Menta y lavanda al inicio, seguidas de haba tonka y benjuí con un toque de miel.',
+        ocasiones: ['Citas de noche', 'Fiestas']
+    },
+    ventas: 0,
+    nuevo: true,
+    destacado: false,
+    estado: 'activo',
+    visible: true
     }
 ];

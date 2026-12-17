@@ -5,6 +5,8 @@
       (verDetalles)="verDetalles.emit($event)"
     ></app-product-card>
   } @empty {
-    <p>No hay productos que coincidan con los filtros.</p>
+    <p class="product-list-empty">
+      {{ mensajeVacio ?? 'No hay productos que coincidan con los filtros.' }}
+    </p>
   }
 </section>

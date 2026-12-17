@@ -4,19 +4,19 @@ import { FormsModule } from '@angular/forms';
 import { CurrencyInputDirective } from '../../../shared/directives/currency-input.directive';
 import { CurrencyCopPipe } from '../../../shared/pipes/currency-cop.pipe';
 import { CurrencyFormatter } from '../../../shared/utils/currency-formatter';
-import { Filtros } from '../../../models/filtros.interface';
+import { Filtros, PRECIO_MAX_CATALOGO, PRECIO_MIN_CATALOGO } from '../../../models/filtros.interface';
 
 @Component({
   selector: 'app-filters',
   standalone: true,
   imports: [CommonModule, FormsModule, CurrencyInputDirective, CurrencyCopPipe],
   templateUrl: './filters.html',
-  styleUrl: './filters.css',
+  styleUrls: ['./filters.css', './filters-mobile.css'],
 })
 export class Filters {
 
-  readonly PRECIO_MIN = 75000;
-  readonly PRECIO_MAX = 500000;
+  readonly PRECIO_MIN = PRECIO_MIN_CATALOGO;
+  readonly PRECIO_MAX = PRECIO_MAX_CATALOGO;
 
   precioBorrador: { minimo: number | null; maximo: number | null } = {
     minimo: this.PRECIO_MIN,
@@ -85,13 +85,7 @@ export class Filters {
   }
 
   toggleFiltros(): void {
-    if (window.innerWidth <= 768) {
-      this.mostrarFiltros = !this.mostrarFiltros;
-    }
-  }
-
-  esMovil(): boolean {
-    return window.innerWidth <= 768;
+    this.mostrarFiltros = !this.mostrarFiltros;
   }
 
   validarPrecio(): void {

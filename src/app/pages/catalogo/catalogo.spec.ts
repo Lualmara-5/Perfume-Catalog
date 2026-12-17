@@ -172,34 +172,101 @@ describe('Catalogo', () => {
     expect(portada()?.getAttribute('src')).toBe(combo.imagenes[0]);
   });
 
-  for (const cantidad of [5, 6]) {
+  for (const cantidad of [5, 6, 8]) {
     it(`muestra el total real cuando hay ${cantidad} productos`, () => {
       crearCatalogo(cantidad);
 
-      expect(leerContador()).toBe(`Mostrando 1-${cantidad} de ${cantidad} productos`);
+      expect(leerContador()).toBe(`${cantidad} Productos`);
       expect(leerProductos().length).toBe(cantidad);
       expect(catalogo.querySelector('.catalog-pagination')).toBeNull();
     });
   }
 
   it('muestra una segunda página parcial y permite regresar a la primera', () => {
-    crearCatalogo(14);
+    crearCatalogo(9);
 
-    expect(leerContador()).toBe('Mostrando 1-12 de 14 productos');
-    expect(leerProductos().length).toBe(12);
+    expect(leerContador()).toBe('9 Productos');
+    expect(leerProductos().length).toBe(8);
+    expect(catalogo.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('1');
 
-    catalogo.querySelector<HTMLButtonElement>('.pagination-next')?.click();
+    catalogo.querySelector<HTMLButtonElement>('[aria-label="Página 2"]')?.click();
     fixture.detectChanges();
 
-    expect(leerContador()).toBe('Mostrando 13-14 de 14 productos');
-    expect(leerProductos()).toEqual(['Perfume 13', 'Perfume 14']);
+    expect(leerContador()).toBe('9 Productos');
+    expect(leerProductos()).toEqual(['Perfume 9']);
+    expect(catalogo.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('2');
     expect(catalogo.querySelector<HTMLButtonElement>('.pagination-next')?.disabled).toBe(true);
 
     catalogo.querySelector<HTMLButtonElement>('.pagination-prev')?.click();
     fixture.detectChanges();
 
-    expect(leerContador()).toBe('Mostrando 1-12 de 14 productos');
+    expect(leerContador()).toBe('9 Productos');
     expect(catalogo.querySelector<HTMLButtonElement>('.pagination-prev')?.disabled).toBe(true);
+  });
+
+  it('busca por perfume y marca, combina filtros y vuelve a la primera página', () => {
+    prepararProductos(9);
+    Object.assign(productos[7], { nombre: 'Acqua Di Giò EDT', marcas: ['Giorgio Armani'] });
+    Object.assign(productos[8], {
+      nombre: 'Set Esencial',
+      categorias: ['Hombre', 'Combo'],
+      marcas: ['Dior', 'Giorgio Armani'],
+      perfumes: [{ nombre: 'Acqua Di Giò EDT', marca: 'Giorgio Armani' }],
+    });
+    montarCatalogo();
+
+    catalogo.querySelector<HTMLButtonElement>('.pagination-next')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.pagina).toBe(2);
+
+    const campo = catalogo.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const buscar = (texto: string): void => {
+      campo.value = texto;
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    buscar('  ACQUA di gio  ');
+    expect(fixture.componentInstance.pagina).toBe(1);
+    expect(leerProductos()).toEqual(['Acqua Di Giò EDT', 'Set Esencial']);
+    expect(leerContador()).toBe('2 Productos');
+    expect(catalogo.querySelector('.catalog-pagination')).toBeNull();
+
+    seleccionarFiltro('Dior');
+    expect(leerProductos()).toEqual(['Set Esencial']);
+    buscar('giorgio armani');
+    expect(leerProductos()).toEqual(['Set Esencial']);
+
+    buscar('sin coincidencias');
+    expect(leerContador()).toBe('0 Productos');
+    expect(catalogo.querySelector('.product-list-empty')?.textContent).toContain(
+      'No encontramos productos para “sin coincidencias”.',
+    );
+
+    catalogo.querySelector<HTMLButtonElement>('[aria-label="Borrar búsqueda"]')!.click();
+    fixture.detectChanges();
+    expect(campo.value).toBe('');
+    expect(document.activeElement).toBe(campo);
+    expect(buscarFiltro('Dior')?.checked).toBeTrue();
+    expect(leerProductos()).toContain('Set Esencial');
+    expect(leerProductos()).not.toContain('Acqua Di Giò EDT');
+  });
+
+  it('mantiene accesibles la primera y la última página en catálogos largos', () => {
+    crearCatalogo(81);
+    fixture.componentInstance.irAPagina(6);
+    fixture.detectChanges();
+
+    const opciones = Array.from(catalogo.querySelectorAll('.catalog-pagination button'))
+      .map((boton) => boton.getAttribute('aria-label'));
+    expect(opciones).toEqual([
+      'Página anterior', 'Página 1', 'Página 5', 'Página 6', 'Página 7', 'Página 11', 'Página siguiente',
+    ]);
+    expect(catalogo.querySelectorAll('.pagination-gap').length).toBe(2);
+
+    catalogo.querySelector<HTMLButtonElement>('[aria-label="Página 11"]')?.click();
+    fixture.detectChanges();
+    expect(leerProductos()).toEqual(['Perfume 81']);
   });
 
   it('ordena antes de paginar y conserva el orden al filtrar y limpiar', () => {
@@ -235,13 +302,15 @@ describe('Catalogo', () => {
 
     catalogo.querySelector<HTMLButtonElement>('.pagination-next')?.click();
     fixture.detectChanges();
-    expect(leerContador()).toBe('Mostrando 13-14 de 14 productos');
-    expect(leerProductos()).toEqual(['Perfume 11', 'Perfume 12']);
+    expect(leerContador()).toBe('14 Productos');
+    expect(leerProductos()).toEqual([
+      'Perfume 6', 'Perfume 7', 'Perfume 8', 'Perfume 9', 'Perfume 11', 'Perfume 12',
+    ]);
 
     seleccionarOrden('precio-asc');
-    expect(leerContador()).toBe('Mostrando 1-12 de 14 productos');
+    expect(leerContador()).toBe('14 Productos');
     expect(leerProductos().slice(0, 2)).toEqual(['Perfume 10', 'Perfume 13']);
-    expect(leerProductos().slice(-2)).toEqual(['Perfume 2', 'Perfume 1']);
+    expect(leerProductos().slice(-2)).toEqual(['Perfume 8', 'Perfume 9']);
 
     seleccionarOrden('precio-desc');
     expect(leerProductos().slice(0, 4)).toEqual([
@@ -253,17 +322,17 @@ describe('Catalogo', () => {
 
     seleccionarFiltro('Mujer');
     expect(selector.value).toBe('precio-desc');
-    expect(leerContador()).toBe('Mostrando 1-2 de 2 productos');
+    expect(leerContador()).toBe('2 Productos');
     expect(leerProductos()).toEqual(['Perfume 5', 'Perfume 10']);
 
     seleccionarOrden('precio-asc');
-    expect(leerContador()).toBe('Mostrando 1-2 de 2 productos');
+    expect(leerContador()).toBe('2 Productos');
     expect(leerProductos()).toEqual(['Perfume 10', 'Perfume 5']);
 
     catalogo.querySelector<HTMLButtonElement>('.clear-btn')?.click();
     fixture.detectChanges();
     expect(selector.value).toBe('precio-asc');
-    expect(leerContador()).toBe('Mostrando 1-12 de 14 productos');
+    expect(leerContador()).toBe('14 Productos');
     expect(leerProductos().slice(0, 2)).toEqual(['Perfume 10', 'Perfume 13']);
 
     seleccionarOrden('mas-vendidos');
@@ -279,12 +348,12 @@ describe('Catalogo', () => {
     seleccionarFiltro('Mujer');
 
     expect(fixture.componentInstance.pagina).toBe(1);
-    expect(leerContador()).toBe('Mostrando 1-2 de 2 productos');
+    expect(leerContador()).toBe('2 Productos');
     expect(leerProductos()).toEqual(['Perfume 5', 'Perfume 10']);
 
     seleccionarFiltro('Creed');
 
-    expect(leerContador()).toBe('0 productos');
+    expect(leerContador()).toBe('0 Productos');
     expect(leerProductos()).toEqual([]);
     expect(catalogo.querySelector('.catalog-pagination')).toBeNull();
 
@@ -292,7 +361,7 @@ describe('Catalogo', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.pagina).toBe(1);
-    expect(leerContador()).toBe('Mostrando 1-12 de 14 productos');
+    expect(leerContador()).toBe('14 Productos');
     expect(leerProductos()[0]).toBe('Perfume 1');
   });
 
@@ -306,7 +375,7 @@ describe('Catalogo', () => {
     minimo.value = '$ 130.000';
     minimo.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    expect(leerContador()).toBe('Mostrando 1-12 de 14 productos');
+    expect(leerContador()).toBe('14 Productos');
 
     minimo.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
@@ -322,7 +391,7 @@ describe('Catalogo', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(leerProductos()).toEqual(['Perfume 3', 'Perfume 5', 'Perfume 11']);
-    expect(leerContador()).toBe('Mostrando 1-3 de 3 productos');
+    expect(leerContador()).toBe('3 Productos');
 
     maximo.value = '120000';
     maximo.dispatchEvent(new Event('input', { bubbles: true }));
@@ -341,11 +410,11 @@ describe('Catalogo', () => {
 
     seleccionarFiltro('Hombre');
     expect(leerProductos()).toEqual(['Perfume 3', 'Perfume 11']);
-    expect(leerContador()).toBe('Mostrando 1-2 de 2 productos');
+    expect(leerContador()).toBe('2 Productos');
 
     seleccionarFiltro('Creed');
     expect(leerProductos()).toEqual(['Perfume 3']);
-    expect(leerContador()).toBe('Mostrando 1-1 de 1 producto');
+    expect(leerContador()).toBe('1 Producto');
 
     maximo.value = '150.000';
     maximo.dispatchEvent(new Event('input', { bubbles: true }));
@@ -354,7 +423,7 @@ describe('Catalogo', () => {
     fixture.detectChanges();
     expect(catalogo.querySelector('#precio-rango-error')).toBeNull();
     expect(leerProductos()).toEqual([]);
-    expect(leerContador()).toBe('0 productos');
+    expect(leerContador()).toBe('0 Productos');
 
     catalogo.querySelector<HTMLButtonElement>('.clear-btn')?.click();
     fixture.detectChanges();
@@ -364,7 +433,7 @@ describe('Catalogo', () => {
     expect(maximo.getAttribute('aria-invalid')).toBeNull();
     expect(minimo.value).toBe('$ 75.000');
     expect(maximo.value).toBe('$ 500.000');
-    expect(leerContador()).toBe('Mostrando 1-12 de 14 productos');
+    expect(leerContador()).toBe('14 Productos');
   });
 
   const colecciones = [
@@ -373,14 +442,14 @@ describe('Catalogo', () => {
       categoria: 'Hombre',
       otraCategoria: 'Mujer',
       esperados: ['Perfume 1', 'Perfume 2', 'Perfume 3', 'Perfume 4', 'Perfume 6'],
-      contador: 'Mostrando 1-5 de 5 productos',
+      contador: '5 Productos',
     },
     {
       nombre: 'Dama',
       categoria: 'Mujer',
       otraCategoria: 'Hombre',
       esperados: ['Perfume 5'],
-      contador: 'Mostrando 1-1 de 1 producto',
+      contador: '1 Producto',
     },
   ];
 
@@ -421,7 +490,7 @@ describe('Catalogo', () => {
     catalogo = harness.routeNativeElement!;
     expect(buscarFiltro('Mujer')?.checked).toBe(false);
     expect(buscarFiltro('Hombre')?.checked).toBe(true);
-    expect(leerContador()).toBe('Mostrando 1-5 de 5 productos');
+    expect(leerContador()).toBe('5 Productos');
 
     for (const parametro of ['?categoria=', '?categoria=desconocida', '']) {
       await harness.navigateByUrl('/catalogo?categoria=Hombre', Catalogo);
@@ -430,7 +499,7 @@ describe('Catalogo', () => {
 
       expect(buscarFiltro('Hombre')?.checked).toBe(false);
       expect(buscarFiltro('Mujer')?.checked).toBe(false);
-      expect(leerContador()).toBe('Mostrando 1-6 de 6 productos');
+      expect(leerContador()).toBe('6 Productos');
     }
   });
 
@@ -447,6 +516,6 @@ describe('Catalogo', () => {
 
     expect(router.url).toBe('/catalogo?origen=inicio');
     expect(buscarFiltro('Mujer')?.checked).toBe(false);
-    expect(leerContador()).toBe('Mostrando 1-6 de 6 productos');
+    expect(leerContador()).toBe('6 Productos');
   });
 });

@@ -1,44 +1,68 @@
 <app-banner></app-banner>
 
 <div class="catalog-layout">
+  <section #resultados class="catalog-toolbar" tabindex="-1" aria-label="Resultados del catálogo">
+    <app-toolbar
+      [total]="total"
+      [orden]="orden"
+      [busqueda]="busqueda"
+      [filtrosAbiertos]="panelFiltros.mostrarFiltros"
+      [cantidadFiltrosActivos]="cantidadFiltrosActivos"
+      (busquedaChange)="cambiarBusqueda($event)"
+      (ordenChange)="cambiarOrden($event)"
+      (filtrosToggle)="panelFiltros.toggleFiltros()"
+    ></app-toolbar>
+  </section>
+
   <app-filters
+    #panelFiltros
     [categoriasSeleccionadas]="filtrosActivos?.categorias ?? null"
     (filtrosChange)="cambiarFiltros($event)"
   ></app-filters>
 
   <main class="catalog-content">
-    <section #resultados class="catalog-results" tabindex="-1" aria-label="Resultados del catálogo">
-      <app-toolbar
-        [inicio]="inicio"
-        [fin]="fin"
-        [total]="total"
-        [orden]="orden"
-        (ordenChange)="cambiarOrden($event)"
-      ></app-toolbar>
-      <app-product-list
-        [productos]="productosPagina"
-        (verDetalles)="productoSeleccionado.set($event)"
-      ></app-product-list>
-    </section>
+    <p class="catalog-mobile-count" aria-live="polite" aria-atomic="true">
+      <strong>{{ total }}</strong> {{ total === 1 ? 'Producto' : 'Productos' }}
+    </p>
+    <app-product-list
+      [productos]="productosPagina"
+      [mensajeVacio]="mensajeSinProductos"
+      (verDetalles)="productoSeleccionado.set($event)"
+    ></app-product-list>
 
     @if (totalPaginas > 1) {
       <nav class="catalog-pagination" aria-label="Paginación del catálogo">
         <button
           type="button"
           class="pagination-prev"
+          aria-label="Página anterior"
           [disabled]="pagina <= 1"
-          (click)="irAPagina(pagina - 1); resultados.focus()"
+          (click)="irAPagina(pagina - 1, resultados)"
         >
-          Anterior
+          <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
         </button>
-        <span class="pagination-status">Página {{ pagina }} de {{ totalPaginas }}</span>
+        @for (opcion of opcionesPaginacion; track opcion) {
+          @if (opcion === 'salto-inicial' || opcion === 'salto-final') {
+            <span class="pagination-gap" aria-hidden="true">…</span>
+          } @else {
+            <button
+              type="button"
+              [attr.aria-label]="'Página ' + opcion"
+              [attr.aria-current]="pagina === opcion ? 'page' : null"
+              (click)="irAPagina(opcion, resultados)"
+            >
+              {{ opcion }}
+            </button>
+          }
+        }
         <button
           type="button"
           class="pagination-next"
+          aria-label="Página siguiente"
           [disabled]="pagina >= totalPaginas"
-          (click)="irAPagina(pagina + 1); resultados.focus()"
+          (click)="irAPagina(pagina + 1, resultados)"
         >
-          Siguiente
+          <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
         </button>
       </nav>
     }
