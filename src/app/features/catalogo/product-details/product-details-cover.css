@@ -1,0 +1,50 @@
+.details-cover {
+  position: relative;
+  isolation: isolate;
+  grid-row: 1 / -1;
+  min-height: min(23rem, 40vw, calc(100dvh - 3rem));
+  background: var(--color-beige);
+}
+
+.details-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .details-cover {
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .details-combo .cover-in {
+    z-index: 1;
+    animation: cover-fade 240ms ease;
+  }
+
+  .details-combo .cover-out {
+    z-index: 0;
+    animation: cover-hold 240ms step-end;
+  }
+
+  @keyframes cover-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cover-hold {
+    to {
+      opacity: 0;
+    }
+  }
+}

@@ -1,10 +1,11 @@
-import { afterNextRender, Component, inject } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { distinctUntilChanged, map } from 'rxjs';
 
 import { Banner } from '../../features/catalogo/banner/banner';
 import { Filters } from '../../features/catalogo/filters/filters';
+import { ProductDetails } from '../../features/catalogo/product-details/product-details';
 import { Toolbar } from '../../features/catalogo/toolbar/toolbar';
 import { ProductList } from '../../features/catalogo/product-list/product-list';
 
@@ -18,7 +19,7 @@ type FiltrosCatalogo = Omit<Filtros, 'precio'> & { precio?: Filtros['precio'] };
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [Banner, Filters, Toolbar, ProductList],
+  imports: [Banner, Filters, Toolbar, ProductList, ProductDetails],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.css',
 })
@@ -34,6 +35,7 @@ export class Catalogo {
   filtrosActivos: FiltrosCatalogo | null = null;
   private productosFiltrados = this.ordenarProductos(this.productos);
   productosPagina = this.productosFiltrados.slice(0, this.tamanoPagina);
+  readonly productoSeleccionado = signal<Producto | null>(null);
 
   constructor() {
     this.ruta.queryParamMap

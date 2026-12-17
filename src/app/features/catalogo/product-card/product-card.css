@@ -102,13 +102,13 @@
 }
 
 .btn-whatsapp{
-    background:#d4a453;
+    background:var(--color-whatsapp-button);
     font-weight: 600;
     color:white;
 }
 
 .btn-whatsapp:hover{
-    background:#be8d3d;
+    background:var(--color-whatsapp-button-hover);
 }
 
 .whatsapp-mobile {

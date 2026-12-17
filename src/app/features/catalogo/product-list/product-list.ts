@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, output } from '@angular/core';
 import { ProductCard } from '../product-card/product-card';
 import { Producto } from '../../../models/producto.interface';
 
@@ -11,4 +11,5 @@ import { Producto } from '../../../models/producto.interface';
 })
 export class ProductList {
   @Input() productos: Producto[] = [];
+  verDetalles = output<Producto>();
 }

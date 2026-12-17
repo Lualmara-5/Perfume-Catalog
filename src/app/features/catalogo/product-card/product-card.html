@@ -36,6 +36,15 @@
       <span class="whatsapp-mobile">WhatsApp</span>
     </a>
 
-    <a class="btn btn-details"> Ver detalles </a>
+    <button
+      #botonDetalles
+      type="button"
+      class="btn btn-details"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'Ver detalles de ' + producto().nombre"
+      (click)="abrirDetalles(botonDetalles)"
+    >
+      Ver detalles
+    </button>
   </div>
 </article>

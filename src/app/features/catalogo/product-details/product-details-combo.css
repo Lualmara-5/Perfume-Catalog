@@ -1,0 +1,72 @@
+.details-combo .details-content {
+  align-content: start;
+}
+
+.details-perfume-selector button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.5rem;
+  color: var(--color-black);
+  background: var(--color-white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.details-perfume-selector button:hover,
+.details-combo-list button:hover {
+  background: var(--color-beige);
+}
+
+.details-perfume-selector button[aria-pressed='true'] {
+  border-color: #66522e;
+  background: var(--color-beige);
+}
+
+.details-combo-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 0.35rem;
+  border-radius: 0.3rem;
+  color: inherit;
+  text-align: start;
+  transition: background-color 0.25s ease;
+}
+
+.details-combo-list strong,
+.details-combo-list .details-perfume-brand {
+  display: block;
+}
+
+.details-combo-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+@media (width > 640px) {
+  .product-details-dialog:has(.details-combo) {
+    --details-image-width: 47%;
+    width: min(54rem, calc(100% - 3rem));
+  }
+
+  .details-combo {
+    height: 37rem;
+  }
+
+  .details-combo .details-content {
+    padding-block-end: 0.85rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .details-combo {
+    height: 49rem;
+  }
+
+  .details-perfume-selector button {
+    padding-inline: 0.5rem;
+  }
+}

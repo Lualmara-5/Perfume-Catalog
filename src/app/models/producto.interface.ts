@@ -1,3 +1,17 @@
+export interface DetalleProducto {
+  perfilesOlfativos?: string[];
+  ocasiones?: string[];
+  descripcion?: string;
+}
+
+export interface PerfumeCombo {
+  marca: string;
+  nombre: string;
+  nombreCorto?: string;
+  productoSlug?: string;
+  detalle?: DetalleProducto;
+}
+
 export interface Producto {
   id: number;
 
@@ -11,14 +25,13 @@ export interface Producto {
 
   marcas: string[];
 
-  perfumes?: {
-    marca: string;
-    nombre: string;
-  }[];
+  perfumes?: PerfumeCombo[];
 
   precio: number;
 
   imagenes: string[];
+
+  detalle?: DetalleProducto;
 
   ventas: number;
 

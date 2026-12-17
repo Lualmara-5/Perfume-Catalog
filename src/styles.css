@@ -15,6 +15,10 @@ html {
     scroll-behavior: smooth;
 }
 
+html:has(.product-details-dialog[open]) {
+    overflow: hidden;
+}
+
 body {
     min-height: 100vh;
     font-family: "Poppins", sans-serif;
@@ -61,6 +65,8 @@ ol {
   --color-primary: #C89B3C;
   --color-primary-hover: #B98B2F;
   --color-primary-light: #E7C77B;
+  --color-whatsapp-button: #D4A453;
+  --color-whatsapp-button-hover: #BE8D3D;
 
   /* ===== Background ===== */
 

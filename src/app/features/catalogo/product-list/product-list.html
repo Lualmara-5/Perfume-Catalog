@@ -1,6 +1,9 @@
 <section class="product-list">
   @for (producto of productos; track producto.id) {
-    <app-product-card [producto]="producto"></app-product-card>
+    <app-product-card
+      [producto]="producto"
+      (verDetalles)="verDetalles.emit($event)"
+    ></app-product-card>
   } @empty {
     <p>No hay productos que coincidan con los filtros.</p>
   }

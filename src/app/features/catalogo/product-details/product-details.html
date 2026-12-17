@@ -1,0 +1,142 @@
+@let item = producto();
+@let detalle = item.detalle;
+@let activo = perfumeActivo();
+@let ficha = fichaPerfumeActivo();
+@let portada = ficha ? ficha.imagenes[0] : undefined;
+
+<dialog
+  #dialogo
+  class="product-details-dialog"
+  [attr.aria-labelledby]="'detalle-titulo-' + item.id"
+  (close)="cerrado.emit()"
+  (cancel)="cancelar($event)"
+  (click)="cerrarDesdeFondo($event)"
+>
+  <div class="details-panel" [class.details-combo]="item.perfumes?.length">
+    <button
+      class="details-close"
+      type="button"
+      autofocus
+      aria-label="Cerrar detalles"
+      (click)="cerrarModal()"
+    >
+      <i class="ri-close-line" aria-hidden="true"></i>
+    </button>
+
+    <div class="details-scroll">
+      <div class="details-cover" role="img" [attr.aria-label]="portada ? ficha?.nombre : item.nombre">
+        @for (imagen of [portada || item.imagenes[0]]; track imagen) {
+          <img [src]="imagen" alt="" animate.enter="cover-in" animate.leave="cover-out" />
+        }
+      </div>
+
+      <div class="details-content">
+        <header>
+          <p class="details-brand">
+            {{ item.categorias.includes('Combo') ? 'Combo Multimarca' : item.marcas[0] }}
+          </p>
+          <h2 [id]="'detalle-titulo-' + item.id">{{ item.nombre }}</h2>
+          <p class="details-price">{{ item.precio | currencyCop }}</p>
+        </header>
+
+        @if (detalle?.descripcion; as descripcion) {
+          <p class="details-description">{{ descripcion }}</p>
+        }
+
+        @if (detalle?.perfilesOlfativos?.length) {
+          <section>
+            <h3>¿A qué huele?</h3>
+            <ul class="details-tags">
+              @for (aroma of detalle?.perfilesOlfativos; track aroma) {
+                <li>{{ aroma }}</li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (detalle?.ocasiones?.length) {
+          <section>
+            <h3>Ideal para</h3>
+            <ul class="details-tags details-occasions">
+              @for (ocasion of detalle?.ocasiones; track ocasion) {
+                <li>{{ ocasion }}</li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (item.perfumes?.length) {
+          <section>
+            <h3>Qué incluye</h3>
+            <div class="details-perfume-selector" role="group" aria-label="Perfumes del combo">
+              <button type="button" [attr.aria-pressed]="!activo" (click)="seleccionPerfume.set(null)">
+                Combo
+              </button>
+              @for (perfume of item.perfumes; track perfume) {
+                <button
+                  #opcionPerfume
+                  type="button"
+                  [attr.aria-pressed]="perfume === activo"
+                  (click)="seleccionPerfume.set(perfume)"
+                >
+                  {{ perfume.nombreCorto || perfume.nombre }}
+                </button>
+              }
+            </div>
+            <div class="details-perfume-profile" aria-live="polite" aria-atomic="true">
+              @if (activo) {
+                @let detalleActivo = detallePerfumeActivo();
+                <h4>{{ activo.nombre }}</h4>
+                <p class="details-perfume-brand">{{ activo.marca }}</p>
+                @if (detalleActivo.descripcion; as descripcion) {
+                  <p>{{ descripcion }}</p>
+                }
+                @if (detalleActivo.perfilesOlfativos?.length) {
+                  <div>
+                    <h5>Aroma</h5>
+                    <ul class="details-tags">
+                      @for (aroma of detalleActivo.perfilesOlfativos; track aroma) {
+                        <li>{{ aroma }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+                @if (detalleActivo.ocasiones?.length) {
+                  <div>
+                    <h5>Ideal para</h5>
+                    <ul class="details-tags details-occasions">
+                      @for (ocasion of detalleActivo.ocasiones; track ocasion) {
+                        <li>{{ ocasion }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+              } @else {
+                <ul class="details-combo-list">
+                  @for (perfume of item.perfumes; track perfume) {
+                    <li>
+                      <button type="button" (click)="seleccionarDesdeResumen(perfume, $index)">
+                        <span>
+                          <strong>{{ perfume.nombre }}</strong>
+                          <span class="details-perfume-brand">{{ perfume.marca }}</span>
+                        </span>
+                        <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    </div>
+
+    <footer class="details-actions">
+      <a [href]="pedidoWhatsAppUrl()" target="_blank" rel="noopener noreferrer">
+        <i class="ri-whatsapp-line" aria-hidden="true"></i>
+        Pedir por WhatsApp
+      </a>
+    </footer>
+  </div>
+</dialog>

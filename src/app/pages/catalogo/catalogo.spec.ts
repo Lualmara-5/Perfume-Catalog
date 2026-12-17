@@ -79,6 +79,99 @@ describe('Catalogo', () => {
     fixture.detectChanges();
   }
 
+  it('permite abrir el enlace de WhatsApp desde los detalles del producto', async () => {
+    crearCatalogo(1);
+    catalogo.querySelector<HTMLButtonElement>('.btn-details')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const dialogo = catalogo.querySelector<HTMLDialogElement>('dialog[open]')!;
+    const enlace = dialogo.querySelector<HTMLAnchorElement>('.details-actions a')!;
+    const enlaceTarjeta = catalogo.querySelector<HTMLAnchorElement>('.btn-whatsapp')!;
+    expect(enlace.href).toBe(enlaceTarjeta.href);
+
+    let navegacionPermitida = false;
+    dialogo.addEventListener('click', (evento) => {
+      navegacionPermitida = !evento.defaultPrevented;
+      evento.preventDefault();
+    }, { once: true });
+
+    enlace.click();
+    expect(navegacionPermitida).toBeTrue();
+    expect(dialogo.open).toBeTrue();
+  });
+
+  it('alterna entre el combo y la portada y las etiquetas de cada perfume', async () => {
+    prepararProductos(2);
+    const [combo, individual] = productos;
+    individual.imagenes = ['assets/images/catalogo/product-list/le-beau-le-parfum.webp'];
+    individual.detalle = {
+      descripcion: 'Descripción de la ficha individual',
+      perfilesOlfativos: ['Amaderado'],
+    };
+    combo.perfumes = [
+      {
+        marca: 'Marca uno',
+        nombre: 'Perfume uno completo',
+        nombreCorto: 'Uno',
+        productoSlug: individual.slug,
+        detalle: { descripcion: 'Descripción del combo', ocasiones: ['Día a día'] },
+      },
+      {
+        marca: 'Marca dos',
+        nombre: 'Perfume dos completo',
+        nombreCorto: 'Dos',
+        productoSlug: 'perfume-aun-no-publicado',
+        detalle: { descripcion: 'Descripción del perfume dos' },
+      },
+    ];
+    montarCatalogo();
+
+    catalogo.querySelector<HTMLButtonElement>('.btn-details')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const perfil = catalogo.querySelector('.details-perfume-profile')!;
+    const portada = () => catalogo.querySelector('.details-cover img:not(.cover-out)');
+    const enlace = catalogo.querySelector<HTMLAnchorElement>('.details-actions a')!;
+    const pedidoCombo = enlace.href;
+    const [resumen, primero, segundo] = catalogo.querySelectorAll<HTMLButtonElement>(
+      '.details-perfume-selector button',
+    );
+    expect(resumen.getAttribute('aria-pressed')).toBe('true');
+    expect(perfil.textContent).toContain('Perfume uno completo');
+    expect(perfil.textContent).toContain('Perfume dos completo');
+    expect(portada()?.getAttribute('src')).toBe(combo.imagenes[0]);
+
+    perfil.querySelector<HTMLButtonElement>('.details-combo-list button')!.click();
+    fixture.detectChanges();
+
+    expect(primero.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(primero);
+    expect(portada()?.getAttribute('src')).toBe(individual.imagenes[0]);
+    expect(perfil.textContent).toContain('Descripción de la ficha individual');
+    expect(perfil.querySelector('.details-tags li')?.textContent).toBe('Amaderado');
+    expect(perfil.querySelector('.details-occasions li')?.textContent).toBe('Día a día');
+    expect(perfil.textContent).not.toContain('Descripción del perfume dos');
+    expect(enlace.href).toBe(pedidoCombo);
+
+    segundo.click();
+    fixture.detectChanges();
+
+    expect(primero.getAttribute('aria-pressed')).toBe('false');
+    expect(segundo.getAttribute('aria-pressed')).toBe('true');
+    expect(portada()?.getAttribute('src')).toBe(combo.imagenes[0]);
+    expect(perfil.textContent).toContain('Descripción del perfume dos');
+    expect(perfil.textContent).not.toContain('Descripción de la ficha individual');
+
+    resumen.click();
+    fixture.detectChanges();
+
+    expect(resumen.getAttribute('aria-pressed')).toBe('true');
+    expect(perfil.textContent).toContain('Perfume uno completo');
+    expect(portada()?.getAttribute('src')).toBe(combo.imagenes[0]);
+  });
+
   for (const cantidad of [5, 6]) {
     it(`muestra el total real cuando hay ${cantidad} productos`, () => {
       crearCatalogo(cantidad);
