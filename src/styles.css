@@ -57,37 +57,68 @@ ol {
     list-style: none;
 }
 
-/*==== Colors ==== */
 :root {
+    /* Vino para títulos, botones de marca y selecciones. */
+    --color-primary: #701d2b;
+    /* Rosa vino para estados interactivos. */
+    --color-primary-hover: #a84450;
+    /* Beige champagne para selecciones y superficies destacadas. */
+    --color-primary-light: #d8bfaf;
+    /* Cobre para líneas y detalles decorativos. */
+    --color-accent: #b9864b;
+    /* Cobre claro para enlaces y detalles sobre carbón. */
+    --color-accent-light: #e7b284;
 
-  /* ===== Brand ===== */
+    /* Carbón para navegación, pie y fondos oscuros. */
+    --color-black: #171414;
+    /* Carbón suave para controles y superficies elevadas sobre fondos oscuros. */
+    --color-black-light: #272020;
+    /* Marfil para el fondo general y texto claro sobre carbón. */
+    --color-background: #f5f0e9;
+    /* Crema clara para alternar fondos. */
+    --color-background-secondary: #fbf7f2;
+    /* Blanco cálido para tarjetas editoriales sobre el fondo marfil. */
+    --color-surface-warm: #faf5ee;
+    /* Beige claro para iconos y fondos de controles seleccionados. */
+    --color-beige: #eee1d6;
+    /* Blanco para tarjetas y texto sobre botones oscuros. */
+    --color-white: #fff;
+    /* Beige grisáceo para bordes y separadores. */
+    --color-border: #e4d8cf;
+    /* Marrón casi negro para el texto principal sobre fondos claros. */
+    --color-text: #211b1a;
+    /* Gris cálido para texto de apoyo sobre fondos claros. */
+    --color-text-secondary: #685b56;
+    /* Marfil apagado para texto secundario sobre fondos oscuros. */
+    --color-text-on-dark-muted: #d8ccc4;
 
-  --color-primary: #C89B3C;
-  --color-primary-hover: #B98B2F;
-  --color-primary-light: #E7C77B;
-  --color-whatsapp-button: #D4A453;
-  --color-whatsapp-button-hover: #BE8D3D;
+    --color-title: var(--color-primary);
+    --color-background-navbar: var(--color-black);
+    --color-background-navbar-secondary: var(--color-black-light);
+    --color-whatsapp-button: var(--color-primary);
+    --color-whatsapp-button-hover: var(--color-primary-hover);
+    --font-display: "Playfair Display", Georgia, serif;
+    --navbar-height: 4.5rem;
+    --transition-ui: 220ms ease;
+    --shadow-card-hover: 0 5px 14px rgb(33 27 26 / 11%);
+}
 
-  /* ===== Background ===== */
+app-root:has(app-hero) > app-navbar {
+    margin-block-end: calc(-1 * var(--navbar-height));
+}
 
-  --color-background: #FFFFFF;
-  --color-background-secondary: #F8F8F8;
-  --color-background-navbar: #000000;
-  --color-background-navbar-secondary: #111111;
+app-root:has(app-hero.hero-behind-navbar) > app-navbar {
+    --navbar-surface: transparent;
+}
 
-  /* ===== Typography ===== */
+@media (max-width: 640px) {
+    :root {
+        --navbar-height: 3.75rem;
+    }
+}
 
-  --color-text-secondary: #707070;
-
-  /* ===== Neutral ===== */
-
-  --color-white: #FFFFFF;
-  --color-black: #111111;
-  --color-black-light: #1B1B1B;
-  --color-border: #E9E9E9;
-
-  /* ===== Accent ===== */
-
-  --color-beige: #F4EFE7;
-
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --transition-ui: 0ms ease;
+    }
 }

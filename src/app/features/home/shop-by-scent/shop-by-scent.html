@@ -1,0 +1,38 @@
+@if (familias.length) {
+  <section class="scent-section" aria-labelledby="scent-title">
+    <header class="scent-heading">
+      <h2 id="scent-title">¿A qué te gusta oler?</h2>
+      <p>Elige el aroma que más te gusta y descubre las fragancias de ese perfil.</p>
+    </header>
+
+    <ul class="scent-grid">
+      @for (familia of familias; track familia.slug) {
+        <li>
+          <a
+            class="scent-card"
+            routerLink="/catalogo"
+            [queryParams]="{ perfil: familia.slug }"
+            [attr.aria-labelledby]="'scent-' + familia.slug"
+            [attr.aria-describedby]="'scent-description-' + familia.slug"
+          >
+            <div class="scent-photo">
+              <img
+                [src]="'assets/images/home/aromas/' + familia.slug + '.webp'"
+                alt=""
+                width="480"
+                height="480"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="scent-card-content">
+              <h3 [id]="'scent-' + familia.slug">{{ familia.nombre }}</h3>
+              <p [id]="'scent-description-' + familia.slug">{{ familia.descripcion }}</p>
+              <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

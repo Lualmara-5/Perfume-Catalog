@@ -17,7 +17,7 @@
     justify-content: center;
     align-items: center;
     gap: 1.25rem;
-    background: #FCF8F3;
+    background: var(--color-background-secondary);
     padding: 1.75rem;
     border-radius: 18px;
     box-shadow: 0 10px 25px rgba(0,0,0,.05);
@@ -37,7 +37,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f8efe5;
+    background: var(--color-beige);
     color: var(--color-primary);
     font-size: 2rem;
 }

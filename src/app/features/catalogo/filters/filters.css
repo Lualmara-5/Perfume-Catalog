@@ -1,196 +1,153 @@
-.filters{
-    margin:20px 0;
-    padding:0 20px 0 60px;
-    background:#fff;
+.filters {
     min-width: 0;
+    padding-inline-end: clamp(0.85rem, 1.7vw, 1.5rem);
+    border-inline-end: 1px solid var(--color-border);
 }
 
-.filters-desktop-title{
-    margin-bottom:20px;
+.filters-desktop-title {
+    margin-bottom: 0.4rem;
+    color: var(--color-title);
+    font: 600 1.45rem / 1.2 var(--font-display);
 }
 
-.filters-title{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    font-size:22px;
-    font-weight:600;
+.filter-group {
+    padding-block: 0.15rem 0.4rem;
+    border-bottom: 1px solid var(--color-border);
 }
 
-.desktop-divider{
-    border:none;
-    border-top:1px solid #bdb5b5;
+.filter-title {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--color-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
 }
 
-.filter-group{
-    margin:25px 0;
+.filter-title::-webkit-details-marker {
+    display: none;
 }
 
-.filter-group input[type="checkbox"]{
-    appearance:none;
-    -webkit-appearance:none;
-    width:19px;
-    height:19px;
-    border:2px solid #3a3a3a;
-    border-radius:5px;
-    background:#fff;
-    cursor:pointer;
-    transition:0.25s;
-    display:grid;
-    place-content:center;
+.filter-title i {
+    color: var(--color-primary);
+    font-size: 1.15rem;
+    transition: transform var(--transition-ui);
 }
 
-.filter-group input[type="checkbox"]:hover{
-    border-color:#CFA04A;
+.filter-group[open] > .filter-title i {
+    transform: rotate(180deg);
 }
 
-.filter-group input[type="checkbox"]:checked{
-    background:#CFA04A;
-    border-color:#CFA04A;
+.filter-choices {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.05rem 0.45rem;
 }
 
-.filter-group input[type="checkbox"]::before{
-    content:"";
-    width:5px;
-    height:10px;
-    border:solid white;
-    border-width:0 2px 2px 0;
-    transform:rotate(45deg) scale(0);
-    transition:0.2s;
-}
-.filter-group input[type="checkbox"]:checked::before{
-    transform:rotate(45deg) scale(1);
+.filter-choices label {
+    display: flex;
+    min-height: 30px;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: color var(--transition-ui), border-color var(--transition-ui),
+        background-color var(--transition-ui);
 }
 
-.filter-title{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:15px;
-    font-weight:600;
+.filter-choices input[type="checkbox"] {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
 }
 
-.filters h3{
-    margin:0 0 20px;
-    font-size:18px;
-    font-weight:600;
+.filter-choices label:hover,
+.filter-choices label:has(input:checked) {
+    color: var(--color-primary);
 }
 
-.filter-group label{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin:10px 0;
-    font-size:15px;
-    cursor:pointer;
-    user-select:none;
-    transition:0.25s;
+.price-range,
+.price-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
 }
 
-.filter-group label:hover{
-    color: #CFA04A;
+.price-range input {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface-warm);
+    color: var(--color-text);
+    font-size: 0.8rem;
+    text-align: center;
+    transition: border-color var(--transition-ui);
 }
 
-hr{
-    border:none;
-    border-top:1px solid #bdb5b5;
+.filters :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
-.price-range{
-    display:flex;
-    gap:12px;
-}
-
-.price-range input{
-    flex:1;
-    min-width:0;
-    padding:10px 12px;
-    border:1px solid #d9d9d9;
-    border-radius:8px;
-    outline:none;
-    color:#777;
-    font-size:14px;
-    text-align:center;
-    transition:0.25s;
-}
-
-.price-range input:focus{
-    border-color:#CFA04A;
-    box-shadow:0 0 0 3px rgba(207,160,74,.18);
-}
-
-.price-range input[aria-invalid="true"]{
-    border-color:#d32f2f;
-}
-
-.price-range input[aria-invalid="true"]:focus{
-    box-shadow:0 0 0 3px rgba(211,47,47,.18);
-}
-
-/* Chrome */
-
-.price-range input::-webkit-inner-spin-button,
-.price-range input::-webkit-outer-spin-button{
-    -webkit-appearance:none;
-    margin:0;
-}
-
-/* Firefox */
-
-.price-range input[type="number"]{
-    appearance:textfield;
-    -moz-appearance:textfield;
+.price-range input[aria-invalid="true"] {
+    border-color: #b32627;
 }
 
 .mensaje-error,
-.mensaje-rango{
-    display:block;
-    margin-top:6px;
-    font-size:12px;
+.mensaje-rango {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
 }
 
-.mensaje-error{
-    color:#d32f2f;
-    font-weight:500;
+.mensaje-error {
+    color: #a62628;
+    font-weight: 500;
 }
 
-.mensaje-rango{
-    color:var(--color-text-secondary);
+.mensaje-rango,
+.price-info {
+    color: var(--color-text-secondary);
 }
 
-.price-info{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;         
-    margin-top:8px;
+.price-info {
+    margin-block: 0.4rem 0.3rem;
+    font-size: 0.65rem;
+    text-align: center;
 }
 
-.price-info p{
-    margin:0;
-    font-size:12px;
-    color:#8d8d8d;
+.clear-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-warm);
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: background-color var(--transition-ui), border-color var(--transition-ui),
+        color var(--transition-ui);
 }
 
-.price-info p:first-child{
-    text-align:center;
+.clear-btn i {
+    font-size: 1rem;
+    color: var(--color-primary);
 }
 
-.price-info p:last-child{
-    text-align:center;
-}
-
-.clear-btn{
-    width:100%;
-    padding:12px;
-    border:1px solid #CFA04A;
-    border-radius:6px;
-    background:#fff;
-    color:#CFA04A;
-    cursor:pointer;
-    transition:0.25s;
-}
-
-.clear-btn:hover{
-    background:#CFA04A;
-    color:#fff;
+.clear-btn:hover {
+    border-color: var(--color-primary-light);
+    background: var(--color-beige);
+    color: var(--color-primary);
 }

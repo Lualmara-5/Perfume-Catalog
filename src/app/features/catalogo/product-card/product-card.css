@@ -1,177 +1,148 @@
-.product-card{
-    display:flex;
-    flex-direction:column;
-    overflow:hidden;
+:host {
+    display: block;
+    min-width: 0;
+    height: 100%;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface-warm);
+}
+
+.card-image {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--color-beige);
+}
+
+.card-image img {
     width: 100%;
-    max-width: 280px;
-    margin-inline: auto;
-    border-radius:18px;
-    background:#fff;
-    transition:0.25s ease;
-    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-ui);
 }
 
-.product-card:hover{
-    transform:translateY(-4px);
-    box-shadow:0 10px 25px rgba(0,0,0,.12);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .product-card:hover .card-image img {
+        transform: scale(1.035);
+    }
 }
 
-.card-image{
-    position:relative;
-    aspect-ratio:1/1;
-    overflow:hidden;
+.favorite-button {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+    z-index: 1;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface-warm);
+    color: var(--color-primary);
+    font-size: 1.15rem;
+    transition: background-color var(--transition-ui);
 }
 
-.card-image img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    object-position:center;
+.favorite-button:hover {
+    background: var(--color-beige);
 }
 
-.favorite-button{
-    position:absolute;
-    top:12px;
-    right:12px;
-    z-index:2;
-    width:42px;
-    height:42px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border:none;
-    border-radius:50%;
-    background:rgba(255,255,255,.92);
-    backdrop-filter:blur(6px);
-    cursor:pointer;
-    color:#444;
-    font-size:22px;
-    box-shadow:0 4px 10px rgba(0,0,0,.12);
-    transition:
-        background .25s ease,
-        color .25s ease,
-        transform .25s ease,
-        box-shadow .25s ease;
+.card-content,
+.card-actions {
+    padding-inline: clamp(0.6rem, 1.4vw, 1rem);
 }
 
-.favorite-button:hover{
-    background:#fff;
-    color:#ff3b5c;
-    transform:scale(1.08);
-    box-shadow:0 8px 18px rgba(255,59,92,.25);
+.card-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-block: 0.7rem 0.75rem;
 }
 
-.card-content{
-    padding:18px;
-}
-
-.product-name{
-    font-size:18px;
-    font-weight:600;
-}
-
-.product-brand{
-    font-size:14px;
-    color:#777;
-    margin-bottom:8px;
-}
-
-.product-price{
+.product-brand {
+    color: var(--color-text-secondary);
+    font-size: 0.625rem;
     font-weight: 600;
-    font-size: 16px;
-    color:#222;
-    letter-spacing:-0.01em;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
 }
 
-.card-actions{
-    padding:0 18px 18px;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
+.product-name {
+    margin-block: 0.25rem 0.65rem;
+    color: var(--color-text);
+    font: 600 clamp(1.05rem, 1.8vw, 1.5rem) / 1.15 var(--font-display);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.btn{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    gap:8px;
-    text-decoration:none;
-    border-radius:10px;
-    padding:12px;
-    transition:.25s;
-}
-
-.btn-whatsapp{
-    background:var(--color-whatsapp-button);
+.product-price {
+    margin-top: auto;
+    color: var(--color-text);
+    font-size: clamp(0.8rem, 1.1vw, 0.95rem);
     font-weight: 600;
-    color:white;
 }
 
-.btn-whatsapp:hover{
-    background:var(--color-whatsapp-button-hover);
+.card-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+    padding-bottom: clamp(0.65rem, 1.4vw, 1rem);
+}
+
+.btn {
+    display: flex;
+    min-height: 44px;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: clamp(0.76rem, 1vw, 0.85rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    transition: background-color var(--transition-ui), border-color var(--transition-ui);
+}
+
+.btn-whatsapp {
+    background: var(--color-whatsapp-button);
+    color: var(--color-background);
+}
+
+.btn-whatsapp:is(:hover, :focus-visible) {
+    background-color: var(--color-whatsapp-button-hover);
+}
+
+.btn-details {
+    border-color: var(--color-primary-light);
+    color: var(--color-primary);
+}
+
+.btn-details:is(:hover, :focus-visible) {
+    border-color: var(--color-primary);
+    background-color: var(--color-beige);
+}
+
+.product-card :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 .whatsapp-mobile {
     display: none;
 }
 
-.btn-details{
-    color: #777;
-    border: 1px solid #777;
-}
-
-.btn-details:hover{
-    background: white;
-    color:#d4a453;
-    border: 1px solid #d4a453;
-}
-
-/* Teléfono */
 @media (max-width: 768px) {
-
-    .product-card {
-        max-width: none;
-        border-radius: 14px;
-    }
-
-    .favorite-button {
-        top: 8px;
-        right: 8px;
-        width: 34px;
-        height: 34px;
-        font-size: 18px;
-    }
-
-    .card-content {
-        padding: 12px;
-    }
-
-    .product-name {
-        font-size: 14px;
-        line-height: 1.3;
-        margin-bottom: 4px;
-    }
-
-    .product-brand {
-        font-size: 12px;
-        margin-bottom: 6px;
-    }
-
-    .product-price {
-        font-size: 14px;
-    }
-
-    .card-actions {
-        padding: 0 12px 12px;
-        gap: 6px;
-    }
-
-    .btn {
-        padding: 9px 8px;
-        font-size: 12px;
-        border-radius: 8px;
-    }
-
     .whatsapp-desktop {
         display: none;
     }

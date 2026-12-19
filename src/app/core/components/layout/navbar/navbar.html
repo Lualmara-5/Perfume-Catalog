@@ -1,11 +1,24 @@
 <header class="navbar">
   <div class="container navbar-content">
-    <!-- Logo -->
-    <a class="navbar-brand" (click)="navigateToSection('hero')">
-      <span class="brand-title"> AROMA </span> <span class="brand-subtitle"> INSUPERABLE </span>
-    </a>
+    <button
+      type="button"
+      class="navbar-brand"
+      (click)="navigateToSection('hero')"
+      aria-label="Narela, inicio"
+    >
+      NARELA
+    </button>
 
-    <!-- Actions -->
+    <nav class="navbar-menu" aria-label="Navegación principal">
+      <button type="button" class="nav-link" (click)="navigateToSection('hero')">Inicio</button>
+      <a
+        class="nav-link"
+        routerLink="/catalogo"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+      >Catálogo</a>
+    </nav>
+
     <div class="navbar-actions">
       <button class="action-btn" aria-label="Carrito">
         <i class="ri-shopping-cart-2-line"></i>

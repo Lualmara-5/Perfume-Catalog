@@ -11,7 +11,7 @@
   background: var(--color-white);
   font-size: 0.85rem;
   font-weight: 600;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: background-color var(--transition-ui), border-color var(--transition-ui);
 }
 
 .details-perfume-selector button:hover,
@@ -34,7 +34,7 @@
   border-radius: 0.3rem;
   color: inherit;
   text-align: start;
-  transition: background-color 0.25s ease;
+  transition: background-color var(--transition-ui);
 }
 
 .details-combo-list strong,

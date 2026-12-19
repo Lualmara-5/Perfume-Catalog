@@ -1,61 +1,41 @@
-<section id="catalogo" class="collections">
+<section id="catalogo" class="collections" aria-labelledby="collections-title">
   <div class="collections-container">
-    <span class="section-subtitle"> EXPLORA NUESTRO CATÁLOGO </span>
+    <header class="collections-heading">
+      <h2 id="collections-title">Colecciones de la casa</h2>
+      <p>Encuentra la colección que va con tu forma de llevar una fragancia.</p>
+    </header>
 
-    <h2 class="section-title">Encuentra tu colección ideal</h2>
-
-    <div class="collections-grid">
-      <!-- CABALLERO -->
-
-      <article class="collection-card men">
-        <div class="overlay"></div>
-
-        <div class="collection-content">
-          <h3>Caballero</h3>
-
-          <p>
-            Fragancias para hombres
-            <br />
-            que dejan huella.
-          </p>
-
+    <ul class="collections-grid">
+      @for (coleccion of colecciones; track coleccion.slug) {
+        <li>
           <a
-            class="collection-link"
+            class="collection-card"
             routerLink="/catalogo"
-            [queryParams]="{ categoria: 'Hombre' }"
-            aria-label="Ver colección de Caballero"
+            [queryParams]="{ categoria: coleccion.categoria }"
+            [attr.aria-label]="'Ver colección de ' + coleccion.nombre"
+            [attr.aria-describedby]="'collection-description-' + coleccion.slug"
           >
-            Ver colección
-            <span aria-hidden="true">→</span>
+            <div class="collection-photo">
+              <img
+                [src]="'assets/images/home/colecciones/' + coleccion.slug + '.webp'"
+                alt=""
+                width="600"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <div class="collection-name">
+              <h3>{{ coleccion.nombre }}</h3>
+              <span class="collection-action" aria-hidden="true">
+                Explorar <i class="ri-arrow-right-s-line"></i>
+              </span>
+            </div>
+            <p [id]="'collection-description-' + coleccion.slug">{{ coleccion.descripcion }}</p>
           </a>
-        </div>
-      </article>
-
-      <!-- DAMA -->
-
-      <article class="collection-card women">
-        <div class="overlay"></div>
-
-        <div class="collection-content">
-          <h3>Dama</h3>
-
-          <p>
-            Fragancias para mujeres
-            <br />
-            que enamoran.
-          </p>
-
-          <a
-            class="collection-link"
-            routerLink="/catalogo"
-            [queryParams]="{ categoria: 'Mujer' }"
-            aria-label="Ver colección de Dama"
-          >
-            Ver colección
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </article>
-    </div>
+        </li>
+      }
+    </ul>
   </div>
 </section>

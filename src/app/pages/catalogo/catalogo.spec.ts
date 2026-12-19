@@ -425,6 +425,15 @@ describe('Catalogo', () => {
     expect(leerProductos()).toEqual([]);
     expect(leerContador()).toBe('0 Productos');
 
+    catalogo.querySelector<HTMLButtonElement>('[aria-label="Quitar filtro de precio"]')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(leerProductos()).toEqual(['Perfume 3']);
+    expect(minimo.value).toBe('$ 75.000');
+    expect(maximo.value).toBe('$ 500.000');
+    expect(buscarFiltro('Creed')?.checked).toBeTrue();
+    expect(buscarFiltro('Hombre')?.checked).toBeTrue();
+
     catalogo.querySelector<HTMLButtonElement>('.clear-btn')?.click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -451,11 +460,19 @@ describe('Catalogo', () => {
       esperados: ['Perfume 5'],
       contador: '1 Producto',
     },
+    {
+      nombre: 'Unisex',
+      categoria: 'Unisex',
+      otraCategoria: 'Hombre',
+      esperados: ['Perfume 7'],
+      contador: '1 Producto',
+    },
   ];
 
   for (const coleccion of colecciones) {
     it(`abre la colección de ${coleccion.nombre} desde el inicio y preselecciona su categoría`, async () => {
-      prepararProductos(6);
+      prepararProductos(7);
+      productos[6].categorias = ['Unisex'];
       const router = TestBed.inject(Router);
       const harness = await RouterTestingHarness.create('/');
       const enlace = harness.routeNativeElement?.querySelector<HTMLAnchorElement>(
@@ -517,5 +534,91 @@ describe('Catalogo', () => {
     expect(router.url).toBe('/catalogo?origen=inicio');
     expect(buscarFiltro('Mujer')?.checked).toBe(false);
     expect(leerContador()).toBe('6 Productos');
+  });
+
+  it('abre una ocasión desde inicio, combina etiquetas y permite quitarla conservando otros filtros', async () => {
+    prepararProductos(5, { 1: 100000 });
+    productos[0].detalle = { ocasiones: ['Citas'] };
+    productos[1].detalle = { ocasiones: ['Citas de noche'] };
+    productos[2].detalle = { ocasiones: ['Oficina'] };
+    const router = TestBed.inject(Router);
+    const harness = await RouterTestingHarness.create('/');
+
+    const enlace = harness.routeNativeElement?.querySelector<HTMLAnchorElement>(
+      'a[href="/catalogo?ocasion=citas"]',
+    );
+    expect(enlace).toBeTruthy();
+    enlace?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe('/catalogo?ocasion=citas');
+    catalogo = harness.routeNativeElement!;
+    expect(buscarFiltro('Citas')?.checked).toBeTrue();
+    expect(leerProductos()).toEqual(['Perfume 1', 'Perfume 2']);
+
+    buscarFiltro('Oficina')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(router.parseUrl(router.url).queryParamMap.getAll('ocasion')).toEqual(['citas', 'oficina']);
+    expect(leerProductos()).toEqual(['Perfume 1', 'Perfume 2', 'Perfume 3']);
+
+    buscarFiltro('Creed')?.click();
+    catalogo.querySelector<HTMLButtonElement>('[aria-label="Quitar filtro de ocasión: Citas"]')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(router.url).toBe('/catalogo?ocasion=oficina');
+    expect(buscarFiltro('Citas')?.checked).toBeFalse();
+    expect(buscarFiltro('Oficina')?.checked).toBeTrue();
+    expect(buscarFiltro('Creed')?.checked).toBeTrue();
+    expect(leerProductos()).toEqual(['Perfume 3']);
+
+    catalogo.querySelector<HTMLButtonElement>('.clear-btn')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(router.url).toBe('/catalogo');
+    expect(leerContador()).toBe('5 Productos');
+  });
+
+  it('agrupa notas por perfil y permite combinarlo con ocasiones y quitarlo por separado', async () => {
+    prepararProductos(5, { 1: 100000 });
+    productos[0].detalle = { perfilesOlfativos: ['Cítrico'], ocasiones: ['Citas'] };
+    productos[1].detalle = { perfilesOlfativos: ['Bergamota especiada'], ocasiones: ['Citas de noche'] };
+    productos[2].detalle = { perfilesOlfativos: ['Bergamota'], ocasiones: ['Oficina'] };
+    productos[3].detalle = { perfilesOlfativos: ['Floral'], ocasiones: ['Citas'] };
+
+    const router = TestBed.inject(Router);
+    const harness = await RouterTestingHarness.create('/');
+    const enlace = harness.routeNativeElement?.querySelector<HTMLAnchorElement>(
+      'a[href="/catalogo?perfil=citricos"]',
+    );
+    expect(enlace).toBeTruthy();
+    enlace?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe('/catalogo?perfil=citricos');
+    catalogo = harness.routeNativeElement!;
+    expect(buscarFiltro('Cítricos')?.checked).toBeTrue();
+    expect(leerProductos()).toEqual(['Perfume 1', 'Perfume 2', 'Perfume 3']);
+
+    buscarFiltro('Citas')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(leerProductos()).toEqual(['Perfume 1', 'Perfume 2']);
+
+    buscarFiltro('Florales')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(router.parseUrl(router.url).queryParamMap.getAll('perfil')).toEqual(['citricos', 'florales']);
+    expect(leerProductos()).toEqual(['Perfume 1', 'Perfume 2', 'Perfume 4']);
+
+    catalogo.querySelector<HTMLButtonElement>('[aria-label="Quitar filtro de perfil: Cítricos"]')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(router.parseUrl(router.url).queryParamMap.getAll('perfil')).toEqual(['florales']);
+    expect(buscarFiltro('Citas')?.checked).toBeTrue();
+    expect(buscarFiltro('Cítricos')?.checked).toBeFalse();
+    expect(leerProductos()).toEqual(['Perfume 4']);
   });
 });

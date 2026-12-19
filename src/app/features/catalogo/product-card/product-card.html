@@ -2,21 +2,19 @@
   <!-- Imagen -->
   <div class="card-image">
     <button class="favorite-button" type="button" aria-label="Agregar a favoritos">
-      <i class="ri-poker-hearts-line"></i>
+      <i class="ri-poker-hearts-line" aria-hidden="true"></i>
     </button>
 
-    <img [src]="producto().imagenes[0]" [alt]="producto().nombre" />
+    <img [src]="producto().imagenes[0]" [alt]="producto().nombre" loading="lazy" decoding="async" />
   </div>
 
   <!-- Información -->
   <div class="card-content">
-    <h3 class="product-name">
-      {{ nombreProducto() }}
-    </h3>
-
     <p class="product-brand">
       {{ producto().categorias.includes('Combo') ? 'Combo Multimarca' : producto().marcas[0] }}
     </p>
+
+    <h3 class="product-name" [title]="producto().nombre">{{ nombreProducto() }}</h3>
 
     <p class="product-price">{{ producto().precio | currencyCop }}</p>
   </div>
@@ -30,7 +28,7 @@
       target="_blank"
       rel="noopener noreferrer"
     >
-      <i class="ri-whatsapp-line"></i>
+      <i class="ri-whatsapp-line" aria-hidden="true"></i>
 
       <span class="whatsapp-desktop">Pedir por WhatsApp</span>
       <span class="whatsapp-mobile">WhatsApp</span>

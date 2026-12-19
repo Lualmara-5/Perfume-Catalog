@@ -9,7 +9,6 @@ import type { OrdenCatalogo } from '../../../models/orden-catalogo.type';
   styleUrl: './toolbar.css',
 })
 export class Toolbar {
-  @Input() total = 0;
   @Input() orden: OrdenCatalogo = 'mas-vendidos';
   @Input() busqueda = '';
   @Input() filtrosAbiertos = false;

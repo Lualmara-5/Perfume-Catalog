@@ -1,111 +1,88 @@
-<aside class="filters">
-  <h2 class="filters-title filters-desktop-title">Filtros</h2>
-  <hr class="desktop-divider" />
+<aside class="filters" aria-label="Filtros de catálogo">
+  <h2 class="filters-desktop-title">Filtros</h2>
 
   <div id="catalog-filter-options" class="filters-content" [class.open]="mostrarFiltros">
-    <!-- Categoría -->
-    <div class="filter-group filter-choices">
-      <div class="filter-title">
-        <span>Categoría</span>
+    <details class="filter-group" open>
+      <summary class="filter-title">
+        Ocasión
+        <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+      </summary>
+      <div class="filter-choices">
+        @for (ocasion of gruposOcasiones; track ocasion.slug) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="filtros.ocasiones.includes(ocasion.slug)"
+              (change)="toggleSeleccion('ocasiones', ocasion.slug)"
+            />
+            {{ ocasion.nombre }}
+          </label>
+        }
       </div>
+    </details>
 
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.categorias.includes('Hombre')"
-          (change)="toggleCategoria('Hombre')"
-        />
-        Hombre
-      </label>
-
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.categorias.includes('Mujer')"
-          (change)="toggleCategoria('Mujer')"
-        />
-        Mujer
-      </label>
-
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.categorias.includes('Unisex')"
-          (change)="toggleCategoria('Unisex')"
-        />
-        Unisex
-      </label>
-
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.categorias.includes('Combo')"
-          (change)="toggleCategoria('Combo')"
-        />
-        Combo
-      </label>
-    </div>
-
-    <hr />
-
-    <!-- Marcas -->
-    <div class="filter-group filter-choices">
-      <div class="filter-title">
-        <span>Marcas</span>
+    <details class="filter-group">
+      <summary class="filter-title">
+        Perfil olfativo
+        <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+      </summary>
+      <div class="filter-choices">
+        @for (perfil of gruposPerfiles; track perfil.slug) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="filtros.perfiles.includes(perfil.slug)"
+              (change)="toggleSeleccion('perfiles', perfil.slug)"
+            />
+            {{ perfil.nombre }}
+          </label>
+        }
       </div>
+    </details>
 
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.marcas.includes('Jean Paul Gaultier')"
-          (change)="toggleMarca('Jean Paul Gaultier')"
-        />
-        Jean Paul Gaultier
-      </label>
+    <details class="filter-group">
+      <summary class="filter-title">
+        Categoría
+        <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+      </summary>
+      <div class="filter-choices">
+        @for (categoria of categorias; track categoria) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="filtros.categorias.includes(categoria)"
+              (change)="toggleCategoria(categoria)"
+            />
+            {{ categoria }}
+          </label>
+        }
+      </div>
+    </details>
 
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.marcas.includes('Giorgio Armani')"
-          (change)="toggleMarca('Giorgio Armani')"
-        />
-        Giorgio Armani
-      </label>
+    <details class="filter-group">
+      <summary class="filter-title">
+        Marca
+        <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+      </summary>
+      <div class="filter-choices">
+        @for (marca of marcas; track marca) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="filtros.marcas.includes(marca)"
+              (change)="toggleMarca(marca)"
+            />
+            {{ marca }}
+          </label>
+        }
+      </div>
+    </details>
 
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.marcas.includes('Armaf')"
-          (change)="toggleMarca('Armaf')"
-        />
-        Armaf
-      </label>
-
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.marcas.includes('Dior')"
-          (change)="toggleMarca('Dior')"
-        />
-        Dior
-      </label>
-
-      <label>
-        <input
-          type="checkbox"
-          [checked]="filtros.marcas.includes('Creed')"
-          (change)="toggleMarca('Creed')"
-        />
-        Creed
-      </label>
-    </div>
-
-    <hr />
-
-    <!-- Precio -->
-    <div class="filter-group">
-      <h3>Rango de precio</h3>
-
+    <details class="filter-group" open>
+      <summary class="filter-title">
+        Rango de precio
+        <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+      </summary>
       <div class="price-range">
         <input
           id="precio-minimo"
@@ -163,8 +140,10 @@
         <p id="precio-minimo-ayuda">Mín. {{ PRECIO_MIN | currencyCop }}</p>
         <p id="precio-maximo-ayuda" class="max">Máx. {{ PRECIO_MAX | currencyCop }}</p>
       </div>
-    </div>
+    </details>
 
-    <button class="clear-btn" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+    <button class="clear-btn" type="button" aria-label="Limpiar filtros" (click)="limpiarFiltros()">
+      <i class="ri-reset-left-line" aria-hidden="true"></i> Limpiar
+    </button>
   </div>
 </aside>

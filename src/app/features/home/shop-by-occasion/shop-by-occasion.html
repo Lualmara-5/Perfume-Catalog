@@ -1,0 +1,42 @@
+@if (ocasiones.length) {
+  <section class="occasions" aria-labelledby="occasions-title">
+    <header class="occasions-header">
+      <h2 id="occasions-title">Un aroma para cada ocasión</h2>
+      <p>De un café entre amigos a una cena especial, cada plan tiene su aroma.</p>
+    </header>
+
+    <div class="occasions-grid">
+      @for (ocasion of ocasiones; track ocasion.slug) {
+        <a
+          class="occasion-card"
+          routerLink="/catalogo"
+          [queryParams]="{ ocasion: ocasion.slug }"
+          [attr.aria-labelledby]="'occasion-' + ocasion.slug"
+          [attr.aria-describedby]="'occasion-description-' + ocasion.slug"
+        >
+          <div class="occasion-card-image">
+            <img
+              [src]="'assets/images/home/ocasiones/' + ocasion.slug + '.webp'"
+              alt=""
+              width="624"
+              height="416"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="occasion-card-body">
+            <h3 [id]="'occasion-' + ocasion.slug">{{ ocasion.nombre }}</h3>
+            <p [id]="'occasion-description-' + ocasion.slug">{{ ocasion.descripcion }}</p>
+            <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+          </div>
+        </a>
+      }
+    </div>
+
+    <div class="occasions-action">
+      <a class="occasions-link" routerLink="/catalogo">
+        Explorar catálogo <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+}

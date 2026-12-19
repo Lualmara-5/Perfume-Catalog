@@ -6,6 +6,10 @@ export interface Filtros {
 
   marcas: string[];
 
+  ocasiones: string[];
+
+  perfiles: string[];
+
   precio: {
     minimo: number;
     maximo: number;

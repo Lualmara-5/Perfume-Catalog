@@ -1,0 +1,73 @@
+@if (fragancias.length) {
+  <section class="featured" aria-labelledby="featured-fragrances-title">
+    <header class="featured-header">
+      <h2 id="featured-fragrances-title">Fragancias que dejan huella</h2>
+
+      <div class="carousel-actions">
+        <button
+          type="button"
+          aria-label="Fragancias anteriores"
+          aria-controls="featured-fragrances-track"
+          [disabled]="!puedeRetroceder()"
+          (click)="desplazar(carrusel, -1)"
+        >
+          <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          aria-label="Siguientes fragancias"
+          aria-controls="featured-fragrances-track"
+          [disabled]="!puedeAvanzar()"
+          (click)="desplazar(carrusel, 1)"
+        >
+          <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <ul
+      #carrusel
+      id="featured-fragrances-track"
+      class="carousel-track"
+      (scroll)="alDesplazar(carrusel)"
+      (pointerdown)="continuarManualmente()"
+      (wheel)="continuarManualmente()"
+    >
+      @for (copia of copias; track copia) {
+        @for (producto of fragancias; track producto.slug; let indice = $index) {
+          @let posicion = copia * fragancias.length + indice;
+          @let accesible =
+            posicion >= primeraAccesible() && posicion < primeraAccesible() + fragancias.length;
+          <li [attr.aria-hidden]="accesible ? null : 'true'">
+            <button
+              #tarjeta
+              class="fragrance-card"
+              type="button"
+              aria-haspopup="dialog"
+              [attr.tabindex]="accesible ? null : -1"
+              (click)="abrirDetalles(producto, tarjeta)"
+            >
+              @if (producto.imagenes[0]; as imagen) {
+                <img [src]="imagen" alt="" loading="lazy" decoding="async" />
+              }
+              <span class="fragrance-card-body">
+                <span class="fragrance-brand">{{ producto.marcas[0] }}</span>
+                <span class="fragrance-name">{{ producto.nombre }}</span>
+                <span class="fragrance-meta">
+                  <span>{{ producto.precio | currencyCop }}</span>
+                  <span class="fragrance-details">
+                    Detalles <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+                  </span>
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      }
+    </ul>
+  </section>
+}
+
+@if (productoSeleccionado(); as producto) {
+  <app-product-details [producto]="producto" (cerrado)="cerrarDetalles()" />
+}

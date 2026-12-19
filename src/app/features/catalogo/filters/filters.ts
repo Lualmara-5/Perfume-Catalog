@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { CurrencyInputDirective } from '../../../shared/directives/currency-input.directive';
 import { CurrencyCopPipe } from '../../../shared/pipes/currency-cop.pipe';
 import { CurrencyFormatter } from '../../../shared/utils/currency-formatter';
+import { GRUPOS_OCASIONES } from '../../../data/ocasiones';
+import { GRUPOS_PERFILES_OLFATIVOS } from '../../../data/perfiles-olfativos';
 import { Filtros, PRECIO_MAX_CATALOGO, PRECIO_MIN_CATALOGO } from '../../../models/filtros.interface';
 
 @Component({
@@ -17,6 +19,10 @@ export class Filters {
 
   readonly PRECIO_MIN = PRECIO_MIN_CATALOGO;
   readonly PRECIO_MAX = PRECIO_MAX_CATALOGO;
+  readonly gruposOcasiones = GRUPOS_OCASIONES;
+  readonly gruposPerfiles = GRUPOS_PERFILES_OLFATIVOS;
+  readonly categorias = ['Hombre', 'Mujer', 'Unisex', 'Combo'];
+  readonly marcas = ['Jean Paul Gaultier', 'Giorgio Armani', 'Armaf', 'Dior', 'Creed'];
 
   precioBorrador: { minimo: number | null; maximo: number | null } = {
     minimo: this.PRECIO_MIN,
@@ -39,10 +45,38 @@ export class Filters {
     this.filtros = { ...this.filtros, categorias: categorias ?? [] };
   }
 
+  @Input()
+  set ocasionesSeleccionadas(ocasiones: string[] | null) {
+    this.filtros = { ...this.filtros, ocasiones: ocasiones ?? [] };
+  }
+
+  @Input()
+  set perfilesSeleccionados(perfiles: string[] | null) {
+    this.filtros = { ...this.filtros, perfiles: perfiles ?? [] };
+  }
+
+  @Input()
+  set marcasSeleccionadas(marcas: string[] | null) {
+    this.filtros = { ...this.filtros, marcas: marcas ?? [] };
+  }
+
+  @Input()
+  set precioSeleccionado(seleccion: Filtros['precio'] | null) {
+    const precio = seleccion ?? { minimo: this.PRECIO_MIN, maximo: this.PRECIO_MAX };
+    if (precio.minimo === this.filtros.precio.minimo && precio.maximo === this.filtros.precio.maximo) {
+      return;
+    }
+    this.filtros = { ...this.filtros, precio };
+    this.precioBorrador = { ...precio };
+    this.erroresPrecio = { minimo: null, maximo: null, rango: null };
+  }
+
   private crearFiltrosIniciales(): Filtros {
     return {
       categorias: [],
       marcas: [],
+      ocasiones: [],
+      perfiles: [],
       precio: {
         minimo: this.PRECIO_MIN,
         maximo: this.PRECIO_MAX
@@ -76,6 +110,15 @@ export class Filters {
       marcas
     };
 
+    this.emitirFiltros();
+  }
+
+  toggleSeleccion(campo: 'ocasiones' | 'perfiles', slug: string): void {
+    const actuales = this.filtros[campo];
+    const seleccion = actuales.includes(slug)
+      ? actuales.filter((valor) => valor !== slug)
+      : [...actuales, slug];
+    this.filtros = { ...this.filtros, [campo]: seleccion };
     this.emitirFiltros();
   }
 

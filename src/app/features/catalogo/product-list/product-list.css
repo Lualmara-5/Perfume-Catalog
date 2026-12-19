@@ -1,22 +1,24 @@
 .product-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 24px;
-    padding-inline: 14px;
-    padding-block-end: 2rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.65rem, 1.6vw, 1.3rem);
+    padding-block-end: 1.5rem;
 }
 
 .product-list-empty {
     grid-column: 1 / -1;
     overflow-wrap: anywhere;
+    color: var(--color-text-secondary);
 }
 
-/* Teléfono */
+@media (max-width: 992px) {
+    .product-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
     .product-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        padding-inline: 10px;
-        padding-block-end: 1.5rem;
     }
 }

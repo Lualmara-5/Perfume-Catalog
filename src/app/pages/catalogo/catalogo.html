@@ -3,7 +3,6 @@
 <div class="catalog-layout">
   <section #resultados class="catalog-toolbar" tabindex="-1" aria-label="Resultados del catálogo">
     <app-toolbar
-      [total]="total"
       [orden]="orden"
       [busqueda]="busqueda"
       [filtrosAbiertos]="panelFiltros.mostrarFiltros"
@@ -17,13 +16,35 @@
   <app-filters
     #panelFiltros
     [categoriasSeleccionadas]="filtrosActivos?.categorias ?? null"
+    [ocasionesSeleccionadas]="filtrosActivos?.ocasiones ?? null"
+    [perfilesSeleccionados]="filtrosActivos?.perfiles ?? null"
+    [marcasSeleccionadas]="filtrosActivos?.marcas ?? null"
+    [precioSeleccionado]="filtrosActivos?.precio ?? null"
     (filtrosChange)="cambiarFiltros($event)"
   ></app-filters>
 
   <main class="catalog-content">
-    <p class="catalog-mobile-count" aria-live="polite" aria-atomic="true">
-      <strong>{{ total }}</strong> {{ total === 1 ? 'Producto' : 'Productos' }}
-    </p>
+    <div class="catalog-status">
+      @let etiquetasActivas = filtrosVisibles;
+      <p class="results" aria-live="polite" aria-atomic="true">
+        <strong>{{ total }}</strong> {{ total === 1 ? 'Producto' : 'Productos' }}
+      </p>
+      @if (etiquetasActivas.length) {
+        <ul class="catalog-active-filters" aria-label="Filtros aplicados">
+          @for (filtro of etiquetasActivas; track filtro.campo + filtro.valor) {
+            <li>
+              <button
+                type="button"
+                [attr.aria-label]="filtro.accion"
+                (click)="quitarFiltro(filtro, resultados)"
+              >
+                {{ filtro.nombre }} <i class="ri-close-line" aria-hidden="true"></i>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
     <app-product-list
       [productos]="productosPagina"
       [mensajeVacio]="mensajeSinProductos"

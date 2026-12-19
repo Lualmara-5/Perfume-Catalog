@@ -1,186 +1,154 @@
 .toolbar {
-  width: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'results search sort';
-  align-items: center;
-  gap: 12px;
-  padding: 28px 28px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'search sort';
+    align-items: center;
+    gap: 0.65rem;
 }
 
 .catalog-search {
-  grid-area: search;
-  display: flex;
-  align-items: center;
-  justify-self: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 28rem;
-  min-height: 44px;
-  padding-inline: 12px 4px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: var(--color-white);
-  color: #6b7280;
+    grid-area: search;
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.55rem;
+    padding-inline: 0.7rem 0.3rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface-warm);
+    color: var(--color-text-secondary);
+    transition: border-color var(--transition-ui);
 }
 
 .catalog-search:focus-within {
-  border-color: var(--color-primary-hover);
+    border-color: var(--color-primary);
 }
 
 .catalog-search input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: #111827;
-  font-size: 16px;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 1rem;
 }
 
 .catalog-search input::placeholder {
-  color: #6b7280;
+    color: var(--color-text-secondary);
 }
 
 .catalog-search input::-webkit-search-cancel-button {
-  appearance: none;
+    appearance: none;
 }
 
 .catalog-search button {
-  display: grid;
-  flex: 0 0 36px;
-  place-items: center;
-  min-height: 36px;
-  border-radius: 6px;
-  color: inherit;
+    display: grid;
+    flex: 0 0 36px;
+    min-height: 36px;
+    place-items: center;
+    border-radius: 6px;
+    color: inherit;
+    transition: background-color var(--transition-ui);
 }
 
 .catalog-search button:hover {
-  background: var(--color-background-secondary);
-}
-
-.results {
-  grid-area: results;
-  font-size: 15px;
-  color: #6b7280;
-}
-
-.results strong {
-  color: #111827;
-  font-weight: 600;
+    background: var(--color-beige);
 }
 
 .filters-header {
-  display: none;
+    display: none;
 }
 
 .sort-control {
-  grid-area: sort;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.sort-control select {
-  max-width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: var(--color-white);
-  color: #111827;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color .2s ease;
-}
-
-.sort-control select:hover {
-  border-color: #c7c7c7;
-}
-
-.sort-control select:focus-visible,
-.filters-header:focus-visible,
-.catalog-search button:focus-visible {
-  outline: 2px solid var(--color-primary-hover);
-  outline-offset: 2px;
-}
-
-@media (max-width: 992px) {
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    grid-template-areas: 'search search' 'filters sort';
-    gap: 8px;
-    padding: 4px 14px 12px;
-  }
-
-  .catalog-search {
-    max-width: none;
-  }
-
-  .results {
-    display: none;
-  }
-
-  .filters-header {
-    grid-area: filters;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 10px;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    background: var(--color-white);
-    color: #111827;
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .filters-header[aria-expanded='true'] {
-    border-color: var(--color-primary);
-    background: var(--color-beige);
-  }
-
-  .filters-header i:last-child {
-    margin-inline-start: auto;
-    transition: transform .2s ease;
-  }
-
-  .filters-header[aria-expanded='true'] i:last-child {
-    transform: rotate(180deg);
-  }
-
-  .filter-count {
-    min-width: 1.25rem;
-    padding-inline: 0.25rem;
-    border-radius: 1rem;
-    background: var(--color-primary-light);
-    text-align: center;
-    font-size: 12px;
-  }
-
-  .sort-control {
+    grid-area: sort;
     min-width: 0;
-  }
+}
 
-  .sort-control select {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .sort-control label {
+.sort-control label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
+}
+
+.sort-control select {
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface-warm);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color var(--transition-ui);
+}
+
+.sort-control select:hover,
+.sort-control select:focus-visible {
+    border-color: var(--color-primary);
+}
+
+.sort-control select:focus-visible,
+.filters-header:focus-visible,
+.catalog-search button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 992px) {
+    .toolbar {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: 'search search' 'filters sort';
+        gap: 0.5rem;
+    }
+
+    .filters-header {
+        grid-area: filters;
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        gap: 0.35rem;
+        padding-inline: 0.65rem;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+        background: var(--color-beige);
+        color: var(--color-primary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: border-color var(--transition-ui);
+    }
+
+    .filters-header i:last-child {
+        transition: transform var(--transition-ui);
+    }
+
+    .filters-header[aria-expanded="true"] {
+        border-color: var(--color-primary);
+    }
+
+    .filters-header[aria-expanded="true"] i:last-child {
+        transform: rotate(180deg);
+    }
+
+    .filter-count {
+        min-width: 1.25rem;
+        padding-inline: 0.2rem;
+        border-radius: 999px;
+        background: var(--color-primary-light);
+        text-align: center;
+        font-size: 0.72rem;
+    }
+
+    .sort-control {
+        justify-self: end;
+    }
 }
